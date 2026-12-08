@@ -507,7 +507,7 @@
       transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Location pins are flat line icons, the same grey as the field-label icons */
+    /* Location pins are flat line icons in the muted grey */
     .act-loc-txt svg {
       color: var(--text-muted);
     }
@@ -597,7 +597,7 @@
       gap: 8px;
     }
 
-    /* Location pin → text spacing matches the field-label icons (5px visible).
+    /* Location pin → text spacing: 5px visible.
        Parents that already have a flex gap only add the difference. */
     .loc-pin {
       margin-right: 5px !important;
@@ -641,40 +641,6 @@
       flex-direction: column;
       gap: 14px;
     }
-
-    /* ── Field-label icons ─────────────────────────────────────────
-       Add data-fi="<key>" to a form label. Flat line icons drawn as a CSS mask,
-       so they take the label's own colour in every theme (OT stays orange). */
-    [data-fi]::before {
-      content: '';
-      display: inline-block;
-      flex: 0 0 auto;
-      width: 13px;
-      height: 13px;
-      margin-right: 5px;
-      vertical-align: -2px;
-      background-color: currentColor;
-      -webkit-mask: var(--fi) center / contain no-repeat;
-      mask: var(--fi) center / contain no-repeat;
-    }
-
-    [data-fi="description"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2020h9%27%2F%3E%3Cpath%20d%3D%27M16.5%203.5a2.1%202.1%200%200%201%203%203L7%2019l-4%201%201-4Z%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="notes"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%27%2F%3E%3Cpath%20d%3D%27M14%202v6h6M8%2013h8M8%2017h5%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="location"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M21%2010c0%207-9%2013-9%2013s-9-6-9-13a9%209%200%200%201%2018%200z%27%2F%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2710%27%20r%3D%273%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="codes"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M20.6%2013.4l-7.2%207.2a2%202%200%200%201-2.8%200L2%2012V2h10l8.6%208.6a2%202%200%200%201%200%202.8z%27%2F%3E%3Cpath%20d%3D%27M7%207h.01%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="hours"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27%2F%3E%3Cpath%20d%3D%27M12%207v5l3%202%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="date"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2717%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27M3%2010h18M8%202v4M16%202v4%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="ticket"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%208a2%202%200%200%201%202-2h14a2%202%200%200%201%202%202v2a2%202%200%200%200%200%204v2a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2v-2a2%202%200%200%200%200-4Z%27%2F%3E%3Cpath%20d%3D%27M14%206v12%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="fault"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10.3%203.9%201.8%2018a2%202%200%200%200%201.7%203h17a2%202%200%200%200%201.7-3L13.7%203.9a2%202%200%200%200-3.4%200z%27%2F%3E%3Cpath%20d%3D%27M12%209v4M12%2017h.01%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="reminder"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M18%208a6%206%200%200%200-12%200c0%207-3%209-3%209h18s-3-2-3-9%27%2F%3E%3Cpath%20d%3D%27M13.7%2021a2%202%200%200%201-3.4%200%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="priority"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2015s1-1%204-1%205%202%208%202%204-1%204-1V3s-1%201-4%201-5-2-8-2-4%201-4%201zM4%2022v-7%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="folder"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M22%2019a2%202%200%200%201-2%202H4a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h5l2%203h9a2%202%200%200%201%202%202z%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="list"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M8%206h13M8%2012h13M8%2018h13M3%206h.01M3%2012h.01M3%2018h.01%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="serial"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%209h16M4%2015h16M10%203%208%2021M16%203l-2%2018%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="name"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%207V4h16v3M9%2020h6M12%204v16%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="colour"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.7l5.7%205.6a8%208%200%201%201-11.4%200z%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="icon"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%2710%27%2F%3E%3Cpath%20d%3D%27M8%2014s1.5%202%204%202%204-2%204-2M9%209h.01M15%209h.01%27%2F%3E%3C%2Fsvg%3E"); }
-    [data-fi="marker"] { --fi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M19%2021l-7-5-7%205V5a2%202%200%200%201%202-2h10a2%202%200%200%201%202%202z%27%2F%3E%3C%2Fsvg%3E"); }
 
     .act-field-label {
       font-size: 10px;
@@ -23725,7 +23691,7 @@
       <div class="rtn-log-sub" id="rtn-log-sub"></div>
       <div class="rtn-log-source-box" id="rtn-log-source" style="display:none"></div>
       <div id="rtn-log-date-wrap">
-        <label data-fi="date" class="rtn-log-date-label">Date of visit</label>
+        <label class="rtn-log-date-label">Date of visit</label>
         <input id="rtn-log-date" type="date" class="rtn-log-date-input">
       </div>
       <div class="rtn-log-btns" id="rtn-log-btns"></div>
@@ -24327,7 +24293,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.47';
+    const VERSION = '6.9.48';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -28404,11 +28370,11 @@
           .map(function (s) { return '<option value="' + s.id + '"' + (f.parentId === s.id ? ' selected' : '') + '>' + esc(s.sectionTitle) + '</option>'; }).join('');
         return '<div class="sec-form">'
           + '<div>'
-          + '<label data-fi="name">Section Name</label>'
+          + '<label>Section Name</label>'
           + '<input id="sec-form-title" type="text" value="' + esc(f.title) + '" placeholder="e.g. 2026, March, Ballinagar…" oninput="state.sectionsModalForm.title=this.value">'
           + '</div>'
           + '<div>'
-          + '<label data-fi="list">Type</label>'
+          + '<label>Type</label>'
           + '<select id="sec-form-type" onchange="state.sectionsModalForm.type=this.value;render()">'
           + '<option value="year"' + (f.type === 'year' ? ' selected' : '') + '>Year</option>'
           + '<option value="folder"' + (f.type === 'folder' ? ' selected' : '') + '>Folder / Month</option>'
@@ -28416,11 +28382,11 @@
           + '</select>'
           + '</div>'
           + (f.type === 'site' ? (
-            '<div><label data-fi="date">Visit Date</label><input id="sec-form-date" type="date" value="' + esc(f.date) + '" oninput="state.sectionsModalForm.date=this.value"></div>'
-            + '<div><label data-fi="location">Location</label><input id="sec-form-loc" type="text" value="' + esc(f.location) + '" placeholder="Town or site code…" oninput="state.sectionsModalForm.location=this.value"></div>'
+            '<div><label>Visit Date</label><input id="sec-form-date" type="date" value="' + esc(f.date) + '" oninput="state.sectionsModalForm.date=this.value"></div>'
+            + '<div><label>Location</label><input id="sec-form-loc" type="text" value="' + esc(f.location) + '" placeholder="Town or site code…" oninput="state.sectionsModalForm.location=this.value"></div>'
           ) : '')
           + (rootSections.length > 0 && !isEdit ? (
-            '<div><label data-fi="folder">Parent Section (optional)</label>'
+            '<div><label>Parent Section (optional)</label>'
             + '<select id="sec-form-parent" onchange="state.sectionsModalForm.parentId=this.value||null">'
             + '<option value="">— None (top level) —</option>'
             + parentOptions
@@ -30781,7 +30747,7 @@
         '</aside>' +
         '<section class="av-calendar-wrap">' + _avCalendarHtml() + '</section>' +
         '<aside class="av-panel"><div class="av-section-label">Edit Availability</div><div class="av-editor">' +
-        '<div class="av-field"><label data-fi="marker">Daily marker</label></div><div class="av-choice-list">' +
+        '<div class="av-field"><label>Daily marker</label></div><div class="av-choice-list">' +
         dailyCodes.map(function (code) {
           var label = code ? _avLabel(code) : 'None';
           var pillCls = code ? _avClass(code) : '';
@@ -30791,7 +30757,7 @@
             '</button>';
         }).join('') +
         '</div>' +
-        '<div class="av-field" style="margin-top:14px"><label data-fi="marker">Week marker</label></div><div class="av-choice-list">' +
+        '<div class="av-field" style="margin-top:14px"><label>Week marker</label></div><div class="av-choice-list">' +
         weekCodes.map(function (code) {
           var label = weekShortLabels[code] !== undefined ? weekShortLabels[code] : _avLabel(code);
           var pillCls = code ? _avClass(code) : '';
@@ -31754,25 +31720,25 @@
         '</div>' +
         '<div class="desk-detail-form">' +
         '<div class="desk-field-group">' +
-        '<label data-fi="description" for="desk-desc-' + act.id + '" class="act-field-label" style="cursor:pointer">Description</label>' +
+        '<label for="desk-desc-' + act.id + '" class="act-field-label" style="cursor:pointer">Description</label>' +
         '<textarea id="desk-desc-' + act.id + '" placeholder="Description of work" rows="1" class="act-textarea" ' +
         'data-field="description" data-act="' + act.id + '" data-day="' + di + '" ' +
         'oninput="updateField(this);autoGrow(this);_deskLiveUpdateTask(\'' + escId + '\')">' + esc(act.description) + '</textarea>' +
         '</div>' +
 
         '<div class="desk-field-group">' +
-        '<span data-fi="notes" class="act-field-label" style="cursor:pointer" onclick="openNoteFullscreen(\'' + escId + '\',' + di + ')">Notes</span>' +
+        '<span class="act-field-label" style="cursor:pointer" onclick="openNoteFullscreen(\'' + escId + '\',' + di + ')">Notes</span>' +
         renderNoteInline(act.notes, 'openNoteFullscreen(\'' + escId + '\',' + di + ')', 'data-notes-inline="' + act.id + '"') +
         '</div>' +
 
         '<div class="desk-field-group">' +
-        '<span data-fi="location" class="act-field-label" style="cursor:pointer" onclick="openLocationModal(' + di + ',\'' + escId + '\')">Location</span>' +
+        '<span class="act-field-label" style="cursor:pointer" onclick="openLocationModal(' + di + ',\'' + escId + '\')">Location</span>' +
         _renderActLocationControl(act, di, escId, isMissingLocation) +
         '</div>' +
 
         '<div class="desk-field-group">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;">' +
-        '<span data-fi="codes" class="act-field-label" style="cursor:pointer" onclick="openCodeModal(' + di + ',\'' + escId + '\')">Work Codes</span>' +
+        '<span class="act-field-label" style="cursor:pointer" onclick="openCodeModal(' + di + ',\'' + escId + '\')">Work Codes</span>' +
         '<button id="suggest-btn-' + act.id + '" class="act-suggest-btn" onclick="suggestCodes(\'' + escId + '\',' + di + ')">' +
         '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg> Suggest</button>' +
         '</div>' +
@@ -31785,7 +31751,7 @@
 
         '<div class="flex gap-3">' +
         '<div class="hrs-box flex-1">' +
-        '<div data-fi="hours" class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>' +
+        '<div class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>' +
         '<div class="hrs-stepper' + (isMissingHours ? ' invalid-field' : '') + ' flex items-center justify-between">' +
         '<button onclick="event.stopPropagation();deskStepHrs(\'' + escId + '\',' + di + ',\'ordinary\',-1)">&#8722;</button>' +
         '<input type="tel" class="val" data-step-val="' + act.id + '-ordinary" value="' + (act.ordinary || 0) + '" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" onclick="event.stopPropagation()" onchange="event.stopPropagation();deskSetHrs(\'' + escId + '\',' + di + ',\'ordinary\',this.value)" onkeydown="if(event.key===\'Enter\'){this.blur()}else if(event.key===\'ArrowUp\'){event.preventDefault();deskStepHrs(\'' + escId + '\',' + di + ',\'ordinary\',1)}else if(event.key===\'ArrowDown\'){event.preventDefault();deskStepHrs(\'' + escId + '\',' + di + ',\'ordinary\',-1)}">' +
@@ -31793,7 +31759,7 @@
         '</div>' +
         '</div>' +
         '<div class="hrs-box ot-box flex-1">' +
-        '<div data-fi="hours" class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>' +
+        '<div class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>' +
         '<div class="hrs-stepper' + (isMissingHours ? ' invalid-field' : '') + ' flex items-center justify-between">' +
         '<button onclick="event.stopPropagation();deskStepHrs(\'' + escId + '\',' + di + ',\'overtime\',-1)">&#8722;</button>' +
         '<input type="tel" class="val" data-step-val="' + act.id + '-overtime" value="' + (act.overtime || 0) + '" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" onclick="event.stopPropagation()" onchange="event.stopPropagation();deskSetHrs(\'' + escId + '\',' + di + ',\'overtime\',this.value)" onkeydown="if(event.key===\'Enter\'){this.blur()}else if(event.key===\'ArrowUp\'){event.preventDefault();deskStepHrs(\'' + escId + '\',' + di + ',\'overtime\',1)}else if(event.key===\'ArrowDown\'){event.preventDefault();deskStepHrs(\'' + escId + '\',' + di + ',\'overtime\',-1)}">' +
@@ -32776,24 +32742,24 @@
         <div class="task-modal-body">
           <form autocomplete="off" onsubmit="return false" style="margin:0;padding:0;border:0;display:contents">
             <div class="flex flex-col gap-1.5">
-              <label data-fi="description" for="act-desc-${act.id}" class="act-field-label" style="cursor:pointer">Description</label>
+              <label for="act-desc-${act.id}" class="act-field-label" style="cursor:pointer">Description</label>
               <textarea id="act-desc-${act.id}" placeholder="Description of work" rows="1" class="act-textarea"
                 autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
                 data-field="description" data-act="${act.id}" data-day="${di}"
                 oninput="updateField(this);autoGrow(this);_taskModalRefreshTitle(this.value)">${esc(act.description)}</textarea>
             </div>
             <div class="flex flex-col gap-1.5">
-              <span data-fi="notes" class="act-field-label" style="cursor:pointer" onclick="openNoteFullscreen('${escId}',${di})">Notes</span>
+              <span class="act-field-label" style="cursor:pointer" onclick="openNoteFullscreen('${escId}',${di})">Notes</span>
               ${renderNoteInline(act.notes, `openNoteFullscreen('${escId}',${di})`, `data-notes-inline="${act.id}"`)}
             </div>
             <textarea class="act-notes-area" style="display:none" data-field="notes" data-act="${act.id}" data-day="${di}">${esc(act.notes || '')}</textarea>
             <div class="flex flex-col gap-1.5">
-              <span data-fi="location" class="act-field-label" style="cursor:pointer" onclick="openLocationModal(${di},'${escId}')">Location</span>
+              <span class="act-field-label" style="cursor:pointer" onclick="openLocationModal(${di},'${escId}')">Location</span>
               ${_renderActLocationControl(act, di, escId, isMissingLocation)}
             </div>
             <div class="flex flex-col gap-1.5">
               <div style="display:flex;align-items:center;justify-content:space-between">
-                <span data-fi="codes" class="act-field-label" style="cursor:pointer" onclick="openCodeModal(${di},'${escId}')">Work Codes</span>
+                <span class="act-field-label" style="cursor:pointer" onclick="openCodeModal(${di},'${escId}')">Work Codes</span>
                 <button id="suggest-btn-${act.id}" class="act-suggest-btn" onclick="suggestCodes('${escId}',${di})">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
                   Suggest
@@ -32804,7 +32770,7 @@
             </div>
             <div class="flex gap-3">
               <div class="hrs-box flex-1">
-                <div data-fi="hours" class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>
+                <div class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>
                 <div class="hrs-stepper${isMissingHours ? ' invalid-field' : ''} flex items-center justify-between">
                   <button onclick="event.stopPropagation();stepHrs('${escId}',${di},'ordinary',-1)">−</button>
                   <input type="tel" class="val" data-step-val="${act.id}-ordinary" value="${ordinary}" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" onclick="event.stopPropagation()" onchange="event.stopPropagation();setHrs('${escId}',${di},'ordinary',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='ArrowUp'){event.preventDefault();stepHrs('${escId}',${di},'ordinary',1)}else if(event.key==='ArrowDown'){event.preventDefault();stepHrs('${escId}',${di},'ordinary',-1)}">
@@ -32812,7 +32778,7 @@
                 </div>
               </div>
               <div class="hrs-box ot-box flex-1">
-                <div data-fi="hours" class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>
+                <div class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>
                 <div class="hrs-stepper${isMissingHours ? ' invalid-field' : ''} flex items-center justify-between">
                   <button onclick="event.stopPropagation();stepHrs('${escId}',${di},'overtime',-1)">−</button>
                   <input type="tel" class="val" data-step-val="${act.id}-overtime" value="${overtime}" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" onclick="event.stopPropagation()" onchange="event.stopPropagation();setHrs('${escId}',${di},'overtime',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='ArrowUp'){event.preventDefault();stepHrs('${escId}',${di},'overtime',1)}else if(event.key==='ArrowDown'){event.preventDefault();stepHrs('${escId}',${di},'overtime',-1)}">
@@ -33028,32 +32994,32 @@
         </div>
         <div class="task-modal-body">
           <div class="note-detail-row">
-            <span data-fi="description" class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Description</span>
+            <span class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Description</span>
             <textarea class="act-textarea" data-note-id="${note.id}" data-note-field="description" rows="1"
               style="resize:none;overflow:hidden" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               oninput="updateNoteField(this);autoGrow(this);_noteModalRefreshTitle(this.value)">${esc(note.description)}</textarea>
           </div>
           <div class="note-detail-row">
-            <span data-fi="notes" class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Notes</span>
+            <span class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Notes</span>
             ${renderNoteInline(nc, `openFieldNoteFullscreen('${escId}')`, `data-fn-inline="${note.id}"`)}
             <textarea class="act-notes-area" data-fn-area="${note.id}" style="display:none">${esc(nc)}</textarea>
           </div>
           <div class="note-detail-row">
-            <span data-fi="location" class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Location</span>
+            <span class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Location</span>
             <input type="search" class="act-input" data-note-id="${note.id}" data-note-field="location" value="${esc(note.location || '')}"
               placeholder="Town name or code…" readonly style="cursor:pointer;width:100%"
               autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               onclick="openLocationModal(null,null,'${escId}')">
           </div>
           <div class="note-detail-row">
-            <span data-fi="date" class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Due Date</span>
+            <span class="field-label" style="display:block;margin-bottom:6px;font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase">Due Date</span>
             <input type="date" class="act-input" data-note-id="${note.id}" data-note-field="dueDate" value="${note.dueDate || ''}"
               autocomplete="off" onchange="updateNoteField(this)">
           </div>
           ${renderNoteReminderField(note.id)}
           <div class="note-detail-row">
             <div class="note-pri-dots">
-              <span class="note-pri-dots-label" data-fi="priority">Priority</span>${priDots}
+              <span class="note-pri-dots-label">Priority</span>${priDots}
             </div>
           </div>
         </div>
@@ -33122,7 +33088,7 @@
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <span data-fi="description" class="act-field-label">Description</span>
+              <span class="act-field-label">Description</span>
               <textarea placeholder="Description of work" rows="1"
                 class="act-textarea"
                 autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
@@ -33130,14 +33096,14 @@
             </div>
 
             <div class="flex flex-col gap-1.5">
-              <span data-fi="notes" class="act-field-label">Notes</span>
+              <span class="act-field-label">Notes</span>
               ${renderNoteInline(act.notes, `openNoteFullscreen('${act.id}',${di})`, `data-notes-inline="${act.id}"`)}
             </div>
             <textarea class="act-notes-area" style="display:none"
               data-field="notes" data-act="${act.id}" data-day="${di}">${esc(act.notes || '')}</textarea>
 
             <div class="flex flex-col gap-1.5">
-              <span data-fi="location" class="act-field-label">Location</span>
+              <span class="act-field-label">Location</span>
               <div class="location-wrap">
                 ${_renderActLocationControl(act, di, _jsStr(act.id), isMissingLocation)}
               </div>
@@ -33145,7 +33111,7 @@
 
             <div class="flex flex-col gap-1.5">
               <div style="display:flex;align-items:center;justify-content:space-between;">
-                <span data-fi="codes" class="act-field-label">Work Codes</span>
+                <span class="act-field-label">Work Codes</span>
                 <button id="suggest-btn-${act.id}" class="act-suggest-btn"
                   onclick="suggestCodes('${act.id}',${di})">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
@@ -33166,7 +33132,7 @@
 
             <div class="flex gap-3">
               <div class="hrs-box flex-1">
-                <div data-fi="hours" class="act-field-label" style="margin-bottom: 8px;">Ordinary HRS</div>
+                <div class="act-field-label" style="margin-bottom: 8px;">Ordinary HRS</div>
                 <div class="hrs-stepper${isMissingHours ? ' invalid-field' : ''} flex items-center justify-between">
                   <button onclick="event.stopPropagation(); stepHrs('${act.id}',${di},'ordinary',-1)">−</button>
                   <input type="tel" class="val" data-step-val="${act.id}-ordinary" value="${act.ordinary || 0}" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" onclick="event.stopPropagation()" onchange="event.stopPropagation(); setHrs('${act.id}',${di},'ordinary',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='ArrowUp'){event.preventDefault();stepHrs('${act.id}',${di},'ordinary',1)}else if(event.key==='ArrowDown'){event.preventDefault();stepHrs('${act.id}',${di},'ordinary',-1)}">
@@ -33174,7 +33140,7 @@
                 </div>
               </div>
               <div class="hrs-box ot-box flex-1">
-                <div data-fi="hours" class="act-field-label act-field-label-ot" style="margin-bottom: 8px;">Overtime HRS</div>
+                <div class="act-field-label act-field-label-ot" style="margin-bottom: 8px;">Overtime HRS</div>
                 <div class="hrs-stepper${isMissingHours ? ' invalid-field' : ''} flex items-center justify-between">
                   <button onclick="event.stopPropagation(); stepHrs('${act.id}',${di},'overtime',-1)">−</button>
                   <input type="tel" class="val" data-step-val="${act.id}-overtime" value="${act.overtime || 0}" inputmode="decimal" pattern="[0-9.]*" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" onclick="event.stopPropagation()" onchange="event.stopPropagation(); setHrs('${act.id}',${di},'overtime',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}else if(event.key==='ArrowUp'){event.preventDefault();stepHrs('${act.id}',${di},'overtime',1)}else if(event.key==='ArrowDown'){event.preventDefault();stepHrs('${act.id}',${di},'overtime',-1)}">
@@ -34011,7 +33977,7 @@
           </div>
           <div class="note-confirm-field">
             <div class="note-pri-dots" id="note-confirm-pri-row" style="gap:10px;">
-              <span class="note-pri-dots-label" data-fi="priority">Priority</span>
+              <span class="note-pri-dots-label">Priority</span>
               <button class="note-pri-dot pd-high" data-pri="high" onclick="setNoteConfirmPriority('high')"></button>
               <button class="note-pri-dot pd-medium pd-active" data-pri="medium" onclick="setNoteConfirmPriority('medium')"></button>
               <button class="note-pri-dot pd-low" data-pri="low" onclick="setNoteConfirmPriority('low')"></button>
@@ -34210,7 +34176,7 @@
               ${notePreview}
             </div>
           </div>
-          <div style="padding:0 12px 4px;"><span data-fi="date" style="font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase;">Select Day</span></div>
+          <div style="padding:0 12px 4px;"><span style="font-size:11px;font-weight:800;color:var(--text-dim);text-transform:uppercase;">Select Day</span></div>
           <div class="copy-picker-weeknav" style="margin:0 12px 6px;">
             <button onclick="taskPickerNavWeek(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
             <div class="cp-weeknav-mid">
@@ -34472,7 +34438,7 @@
       const rem = getReminderForNote(noteId);
       if (!rem) {
         return `<div class="note-reminder-field">
-          <span data-fi="reminder" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
+          <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
           <div class="note-reminder-unset" onclick="openNoteReminder('${noteId}')">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span style="flex:1">Add reminder...</span>
@@ -34486,7 +34452,7 @@
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       if (rem.fired) {
         return `<div class="note-reminder-field">
-          <span data-fi="reminder" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
+          <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
           <div class="note-reminder-fired" onclick="openNoteReminder('${noteId}')" style="cursor:pointer" title="Tap to reschedule">
             <div class="note-rem-bell"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
             <div class="note-rem-info"><div class="note-rem-info-label">Reminded</div><div class="note-rem-info-dt">${dateStr}</div></div>
@@ -34496,7 +34462,7 @@
         </div>`;
       }
       return `<div class="note-reminder-field">
-        <span data-fi="reminder" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
+        <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Reminder</span>
         <div class="note-reminder-set" onclick="openNoteReminder('${noteId}')" style="cursor:pointer">
           <div class="note-rem-bell"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <div class="note-rem-info"><div class="note-rem-info-label">Triggers</div><div class="note-rem-info-dt">${dateStr}</div></div>
@@ -34561,8 +34527,8 @@
               <button class="remind-preset" onclick="setReminderPreset('3d')">In 3 days</button>
             </div>
             <div class="remind-fields">
-              <div class="remind-field"><label data-fi="date">Date</label><input type="date" id="remind-date" value="${defaultDate}"></div>
-              <div class="remind-field"><label data-fi="hours">Time</label><input type="time" id="remind-time" value="${defaultTime}"></div>
+              <div class="remind-field"><label>Date</label><input type="date" id="remind-date" value="${defaultDate}"></div>
+              <div class="remind-field"><label>Time</label><input type="time" id="remind-time" value="${defaultTime}"></div>
             </div>
           </div>
           <div class="remind-actions-sticky">
@@ -34642,11 +34608,11 @@
             </div>
             <div class="remind-fields">
               <div class="remind-field">
-                <label data-fi="date">Date</label>
+                <label>Date</label>
                 <input type="date" id="remind-date" value="${defaultDate}">
               </div>
               <div class="remind-field">
-                <label data-fi="hours">Time</label>
+                <label>Time</label>
                 <input type="time" id="remind-time" value="${defaultTime}">
               </div>
             </div>
@@ -36720,7 +36686,7 @@
         var nc = selNote.noteContent || '';
 
         // Priority dots — same as mobile
-        var priDotsHtml = '<div class="note-pri-dots"><span class="note-pri-dots-label" data-fi="priority">Priority</span>';
+        var priDotsHtml = '<div class="note-pri-dots"><span class="note-pri-dots-label">Priority</span>';
         ['low', 'medium', 'high'].forEach(function (p) {
           priDotsHtml += '<button class="note-pri-dot pd-' + p + (selNote.priority === p ? ' pd-active' : '') + '" onclick="setNotePriority(\'' + selEscId + '\',\'' + p + '\')" title="' + p[0].toUpperCase() + p.slice(1) + '"></button>';
         });
@@ -36739,7 +36705,7 @@
           '<div class="dnotes-editor-body">' +
           // Description
           '<div class="dnotes-field-group">' +
-          '<div data-fi="description" class="dnotes-field-label">Description</div>' +
+          '<div class="dnotes-field-label">Description</div>' +
           '<input class="dnotes-field-input" type="text" value="' + esc(selRawDesc) + '" data-note-id="' + selEscId + '" data-note-field="description" onchange="updateNoteField(this);deskRefreshNotesList()" placeholder="Note title…">' +
           '</div>' +
           // Notes (content) — rendered inline, same as mobile
@@ -36749,7 +36715,7 @@
             var _dnOuterStyle = _dnH ? ' style="max-height:' + _dnH + 'px"' : '';
             var _dnScrollStyle = _dnH ? ' style="max-height:' + (parseInt(_dnH) - 30) + 'px"' : '';
             return '<div class="dnotes-field-group">' +
-              '<div data-fi="notes" class="dnotes-field-label">Notes</div>' +
+              '<div class="dnotes-field-label">Notes</div>' +
               '<div class="dnotes-note-content-area" onclick="openFieldNoteFullscreen(\'' + selEscId + '\',\'notes\')"' + _dnOuterStyle + '>' +
               '<div class="dnotes-content-scroll tt-prose"' + _dnScrollStyle + ' onscroll="_updateInlineNoteThumb(this)">' +
               (nc.trim() ? nc : '<span style="color:var(--text-muted);font-style:italic">Tap to add notes…</span>') +
@@ -36761,17 +36727,17 @@
           })() +
           // Location — readonly, opens location modal like mobile
           '<div class="dnotes-field-group">' +
-          '<div data-fi="location" class="dnotes-field-label">Location</div>' +
+          '<div class="dnotes-field-label">Location</div>' +
           '<input class="dnotes-field-input" type="search" value="' + esc(selNote.location || '') + '" data-note-id="' + selEscId + '" data-note-field="location" placeholder="Town name or code…" readonly style="cursor:pointer" onclick="openLocationModal(null, null, \'' + selEscId + '\')">' +
           '</div>' +
           // Date
           '<div class="dnotes-field-group">' +
-          '<div data-fi="date" class="dnotes-field-label">Date</div>' +
+          '<div class="dnotes-field-label">Date</div>' +
           '<input class="dnotes-field-input" type="date" value="' + (selNote.date || '') + '" data-note-id="' + selEscId + '" data-note-field="date" onchange="updateNoteField(this);deskRefreshNotesList()">' +
           '</div>' +
           // Due Date
           '<div class="dnotes-field-group">' +
-          '<div data-fi="date" class="dnotes-field-label">Due Date</div>' +
+          '<div class="dnotes-field-label">Due Date</div>' +
           '<input class="dnotes-field-input" type="date" value="' + (selNote.dueDate || '') + '" data-note-id="' + selEscId + '" data-note-field="dueDate" onchange="updateNoteField(this);deskRefreshNotesList()">' +
           '</div>' +
           // Reminder
@@ -37363,19 +37329,19 @@
         const detail = `
           <div class="note-detail">
             <div class="note-detail-row">
-              <span data-fi="description" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Description</span>
+              <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Description</span>
               <textarea data-note-id="${note.id}" data-note-field="description" rows="1"
                 style="resize:none;overflow:hidden"
                 autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
                 oninput="updateNoteField(this);autoGrow(this)">${esc(note.description)}</textarea>
             </div>
             <div class="note-detail-row">
-              <span data-fi="notes" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Notes</span>
+              <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Notes</span>
               ${renderNoteInline(nc, `openFieldNoteFullscreen('${note.id}')`, `data-fn-inline="${note.id}"`)}
               <textarea class="act-notes-area" data-fn-area="${note.id}" style="display:none">${esc(nc)}</textarea>
             </div>
             <div class="note-detail-row">
-              <span data-fi="location" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Location</span>
+              <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Location</span>
               <input type="search" data-note-id="${note.id}" data-note-field="location"
                 value="${esc(note.location)}"
                 placeholder="Town name or code…"
@@ -37384,7 +37350,7 @@
                 onclick="openLocationModal(null, null, '${note.id}')" />
             </div>
             <div class="note-detail-row">
-              <span data-fi="date" class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Due Date</span>
+              <span class="field-label" style="display:block; margin-bottom: 6px; font-size: 11px; font-weight: 800; color: var(--text-dim); text-transform: uppercase;">Due Date</span>
               <input type="date" data-note-id="${note.id}" data-note-field="dueDate" value="${note.dueDate || ''}"
                 autocomplete="off" data-lpignore="true"
                 onchange="updateNoteField(this)">
@@ -37393,7 +37359,7 @@
             <div class="note-detail-row">
               <div class="note-toolbar-row">
                 <div class="note-pri-dots">
-                  <span class="note-pri-dots-label" data-fi="priority">Priority</span>
+                  <span class="note-pri-dots-label">Priority</span>
                   ${['low', 'medium', 'high'].map(p =>
           `<button class="note-pri-dot pd-${p}${note.priority === p ? ' pd-active' : ''}" onclick="setNotePriority('${note.id}','${p}')" title="${p[0].toUpperCase() + p.slice(1)}"></button>`
         ).join('')}
@@ -37688,7 +37654,7 @@
       const labels = { notebook: 'Add Notebook', section: 'Add Section', page: 'Add Page' };
       const ph = { notebook: 'e.g. 2026, Work, Personal…', section: 'e.g. April, Kilbeggan…', page: 'e.g. Kilbeggan (KBNB) Site Visit…' };
       const colorRow = state.jAddMode === 'section'
-        ? '<div data-fi="colour" style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Colour</div>'
+        ? '<div style="font-size:11px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Colour</div>'
         + _jColorSwatches(state.jAddColor, "state.jAddColor='__C__';render()")
         : '';
       if (_isDesktop()) {
@@ -40357,12 +40323,12 @@
         : '';
       return `
         <form autocomplete="off" onsubmit="return false" style="margin:0;padding:0;border:0">
-          <label data-fi="name" class="ncf-label">Tag Name</label>
+          <label class="ncf-label">Tag Name</label>
           <input type="search" class="ncf-input" id="ncf-name-${noteId}" placeholder="e.g. Safety Check"
             autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true" oninput="updateCatFormPreview('${noteId}')" style="padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit">
-          <label data-fi="colour" class="ncf-label">Color</label>
+          <label class="ncf-label">Color</label>
           <div class="ncf-colors">${swatches}</div>
-          <label data-fi="icon" class="ncf-label">Icon (optional)</label>
+          <label class="ncf-label">Icon (optional)</label>
           <div class="ncf-icons">${icons}</div>
           <div class="ncf-preview-row">
             <span class="ncf-preview-lbl">Preview</span>
@@ -40948,13 +40914,13 @@
         `<div class="ncf-icon${iconKey === k ? ' ncf-sel' : ''}" title="${k}" onclick="${idPrefix}PickIcon('${k}')">${NOTE_ICON_SVGS[k].replace(/width="18" height="18"/g, 'width="14" height="14"')}</div>`
       ).join('');
       return `
-        <span data-fi="name" class="te-field-label" style="margin-top:0">Tag Name</span>
+        <span class="te-field-label" style="margin-top:0">Tag Name</span>
         <div class="te-input" id="${idPrefix}NameInput" contenteditable="true" role="textbox"
           data-placeholder="${namePlaceholder}" aria-label="Tag name"
           oninput="${idPrefix}UpdatePreview()"></div>
-        <span data-fi="colour" class="te-field-label">Colour</span>
+        <span class="te-field-label">Colour</span>
         <div class="ncf-colors" style="margin-top:6px">${swatches}</div>
-        <span data-fi="icon" class="te-field-label">Icon</span>
+        <span class="te-field-label">Icon</span>
         <div class="ncf-icons" style="margin-top:6px">${icons}</div>
         <div class="ncf-preview-row" style="margin-top:10px">
           <span class="ncf-preview-lbl">Preview</span>
@@ -44781,22 +44747,22 @@
       const formFields = (t, isNew) => `
         <form class="tpl-editor-form" autocomplete="off" onsubmit="return false" style="margin:0;padding:0;border:0">
           <div class="tpl-field tpl-name-field">
-            <label data-fi="name">Template name</label>
+            <label>Template name</label>
             <input value="${escAttr(t.name || '')}" placeholder="e.g. Routine – Power RSU" oninput="tplField('${t.id}','name',this.value)">
           </div>
           <div class="tpl-field tpl-description-field">
-            <label data-fi="description">Description</label>
+            <label>Description</label>
             <textarea class="act-textarea" rows="1" placeholder="Description of work" oninput="tplField('${t.id}','description',this.value);autoGrow(this)">${esc(t.description || '')}</textarea>
           </div>
           <div class="tpl-field tpl-codes-field">
-            <label data-fi="codes">Work Codes</label>
+            <label>Work Codes</label>
             <div class="act-codes-wrap tpl-codes" onclick="tplPickCodes('${t.id}')" style="cursor:pointer;min-height:42px">${(t.codes || []).length
           ? t.codes.map(c => `<div class="act-code-chip" style="pointer-events:none">${esc(c.d || c.c)}<span class="act-code-mono">${esc(c.c)}</span></div>`).join('')
           : `<span style="color:var(--text-muted);font-size:13px;display:flex;align-items:center;gap:6px">${_TPL_PLUS} Choose work codes</span>`}</div>
           </div>
           <div class="flex gap-3 tpl-hours-field">
             <div class="hrs-box flex-1">
-              <div data-fi="hours" class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>
+              <div class="act-field-label" style="margin-bottom:8px">Ordinary HRS</div>
               <div class="hrs-stepper flex items-center justify-between">
                 <button onclick="tplStepHrs('${t.id}','ordinary',-1)">−</button>
                 <input type="tel" class="val" data-tpl-hrs="ordinary" value="${escAttr(String(parseFloat(t.ordinary) || 0))}" inputmode="decimal" oninput="tplField('${t.id}','ordinary',this.value)">
@@ -44804,7 +44770,7 @@
               </div>
             </div>
             <div class="hrs-box flex-1 ot-box">
-              <div data-fi="hours" class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>
+              <div class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS</div>
               <div class="hrs-stepper flex items-center justify-between">
                 <button onclick="tplStepHrs('${t.id}','overtime',-1)">−</button>
                 <input type="tel" class="val" data-tpl-hrs="overtime" value="${escAttr(String(parseFloat(t.overtime) || 0))}" inputmode="decimal" oninput="tplField('${t.id}','overtime',this.value)">
@@ -44813,12 +44779,12 @@
             </div>
           </div>
           <div class="tpl-field tpl-location-field" style="margin-top:12px">
-            <label data-fi="location">Location <span class="tpl-opt">optional</span></label>
+            <label>Location <span class="tpl-opt">optional</span></label>
             <div class="act-input tpl-loc-pick" onclick="tplPickLocation('${t.id}')">${t.location ? esc(t.location) : '<span style="color:var(--text-muted)">Leave blank — set it per task</span>'}</div>
             <div class="tpl-hint">Left blank, every task from this template arrives asking for a location, so a routine can't be filed against the wrong exchange.</div>
           </div>
           <div class="tpl-field tpl-notes-field">
-            <label data-fi="notes">Notes <span class="tpl-opt">optional</span></label>
+            <label>Notes <span class="tpl-opt">optional</span></label>
             ${renderNoteInline(t.notes, "openTemplateNoteFullscreen('" + t.id + "')", 'data-tpl-notes-inline="' + t.id + '"')}
           </div>
           <div class="act-actions-row tpl-actions-row">
@@ -45227,7 +45193,7 @@
         <div class="activity-detail open">
           <div class="act-detail-inner">
             <div class="flex flex-col gap-1.5${descDiff ? ' c-act-diff' : ''}">
-              <span data-fi="description" class="act-field-label">Description${descDiff ? chBadge : ''}</span>
+              <span class="act-field-label">Description${descDiff ? chBadge : ''}</span>
               <div class="act-input" style="min-height:1.6em">${esc(desc) || '<span style="color:var(--text-muted)">—</span>'}</div>
             </div>
             ${notes ? `
@@ -45244,22 +45210,22 @@
               </div>
             </div>` : ''}
             <div class="flex flex-col gap-1.5${locDiff ? ' c-act-diff' : ''}">
-              <span data-fi="location" class="act-field-label">Location${locDiff ? chBadge : ''}</span>
+              <span class="act-field-label">Location${locDiff ? chBadge : ''}</span>
               <div class="act-input" style="min-height:1.6em">${esc(loc) || '<span style="color:var(--text-muted)">—</span>'}</div>
             </div>
             <div class="flex flex-col gap-1.5${codesDiff ? ' c-act-diff' : ''}">
-              <span data-fi="codes" class="act-field-label">Work Codes${codesDiff ? chBadge : ''}</span>
+              <span class="act-field-label">Work Codes${codesDiff ? chBadge : ''}</span>
               <div class="act-codes-wrap" style="pointer-events:none;min-height:42px">${codesHtml}</div>
             </div>
             <div class="flex gap-3">
               <div class="hrs-box flex-1${ordDiff ? ' c-act-diff' : ''}">
-                <div data-fi="hours" class="act-field-label" style="margin-bottom:8px">Ordinary HRS${ordDiff ? chBadge : ''}</div>
+                <div class="act-field-label" style="margin-bottom:8px">Ordinary HRS${ordDiff ? chBadge : ''}</div>
                 <div class="hrs-stepper flex items-center justify-between">
                   <button>−</button><span class="val">${ord}</span><button>+</button>
                 </div>
               </div>
               <div class="hrs-box ot-box flex-1${otDiff ? ' c-act-diff' : ''}">
-                <div data-fi="hours" class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS${otDiff ? chBadge : ''}</div>
+                <div class="act-field-label act-field-label-ot" style="margin-bottom:8px">Overtime HRS${otDiff ? chBadge : ''}</div>
                 <div class="hrs-stepper flex items-center justify-between">
                   <button>−</button><span class="val">${ot}</span><button>+</button>
                 </div>
@@ -45442,7 +45408,7 @@
             ${due ? fldRow('dueDate', 'Due Date', `<div class="c-note-ro-field">${esc(due)}</div>`) : ''}
             ${diffFields.has('priority') ? `<div class="note-detail-row c-note-ro-diff">
               <div class="note-pri-dots" style="pointer-events:none">
-                <span class="note-pri-dots-label" data-fi="priority">Priority</span>${priDots}
+                <span class="note-pri-dots-label">Priority</span>${priDots}
                 <span class="c-note-ro-diff-badge" style="margin-left:6px">Changed</span>
               </div>
             </div>` : ''}
@@ -45637,7 +45603,7 @@
         const isDiff = status !== 'same';
         return '<div class="csbs-field">' +
           '<div class="csbs-field-label-row">' +
-          '<span class="csbs-field-label" data-fi="' + ({ location: 'location', codes: 'codes', ordinary: 'hours', overtime: 'hours', notes: 'notes' }[f.key] || 'description') + '">' + f.label + '</span>' +
+          '<span class="csbs-field-label">' + f.label + '</span>' +
           '<span class="csbs-pill ' + status + '">' + pillText + '</span>' +
           '</div>' +
           '<div class="csbs-field-vals">' +
@@ -46201,7 +46167,7 @@
       const fld = (key, label, val) => {
         const diff = diffFields.has(key);
         return `<div class="flex flex-col gap-1.5${diff ? ' c-act-diff' : ''}">
-          <span class="act-field-label" data-fi="${{ date: 'date', ticket: 'ticket', site: 'location', fault: 'fault' }[key] || 'description'}">${label}${diff ? chBadge : ''}</span>
+          <span class="act-field-label">${label}${diff ? chBadge : ''}</span>
           <div class="act-input" style="min-height:1.6em">${val ? esc(val) : '<span style="color:var(--text-muted)">—</span>'}</div>
         </div>`;
       };
@@ -49540,11 +49506,11 @@
                 ${item.ocrError ? `<div style="color:var(--priority-high);font-size:11px;margin-top:4px;font-weight:700;">⚠️ ${esc(item.ocrError)}</div>` : ''}
               </div>
               <div class="field" style="display: grid; gap: 5px;">
-                <label data-fi="serial" style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">Serial number</label>
+                <label style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">Serial number</label>
                 <input id="serial-${c.id}" value="${item.serial}" ${item.ocrRunning ? 'disabled placeholder="Extracting serial..."' : 'placeholder="OCR result will appear here, or type manually"'} oninput="setTetraSerial('${c.id}', this.value)" style="border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); padding: 9px 10px; color: var(--text-primary); outline: none;">
               </div>
               <div class="field" style="display: grid; gap: 5px;">
-                <label data-fi="notes" style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">Technician note</label>
+                <label style="font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">Technician note</label>
                 <textarea id="notes-${c.id}" placeholder="Optional note: damaged label, unreadable, alarm LED, second module, etc." oninput="setTetraNote('${c.id}', this.value)" style="border: 1px solid var(--border); border-radius: 9px; background: var(--bg-card); padding: 9px 10px; color: var(--text-primary); outline: none; min-height: 66px; resize: vertical;">${esc(item.note || '')}</textarea>
               </div>
               <div class="photo-row" style="display: flex; gap: 8px;">
@@ -50169,16 +50135,16 @@
         // 2-column form
         detailHtml += '<div class="dco-detail-form-2col">';
 
-        detailHtml += '<div class="desk-field-group"><span data-fi="date" class="act-field-label">Date</span>' +
+        detailHtml += '<div class="desk-field-group"><span class="act-field-label">Date</span>' +
           '<input type="date" class="act-input" id="dco-date" value="' + (selCo.date || '') + '" onchange="dcoUpdateField(\'date\',this.value)" style="cursor:pointer"></div>';
 
-        detailHtml += '<div class="desk-field-group"><span data-fi="ticket" class="act-field-label">Ticket Number</span>' +
+        detailHtml += '<div class="desk-field-group"><span class="act-field-label">Ticket Number</span>' +
           '<textarea class="act-textarea" rows="1" id="dco-ticket" style="resize:none;overflow:hidden;font-family:var(--font-mono)" placeholder="e.g. R23482335" ' +
           'oninput="this.value=this.value.replace(/\\n/g,\'\');dcoUpdateField(\'ticket\',this.value.trim())" ' +
           'onkeydown="if(event.key===\'Enter\')event.preventDefault()" ' +
           'autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true">' + esc(selCo.ticket || '') + '</textarea></div>';
 
-        detailHtml += '<div class="desk-field-group wide"><span data-fi="location" class="act-field-label">Location</span>' +
+        detailHtml += '<div class="desk-field-group wide"><span class="act-field-label">Location</span>' +
           '<div class="act-location-row"><input type="text" class="act-input" id="dco-site" readonly ' +
           'value="' + esc(selCo.site || '') + '" placeholder="Tap to select location" ' +
           'style="cursor:pointer;user-select:none" ' +
@@ -50190,12 +50156,12 @@
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></a>' +
           '</div></div>';
 
-        detailHtml += '<div class="desk-field-group wide"><label data-fi="fault" for="dco-fault" class="act-field-label" style="cursor:pointer">Fault Description</label>' +
+        detailHtml += '<div class="desk-field-group wide"><label for="dco-fault" class="act-field-label" style="cursor:pointer">Fault Description</label>' +
           '<textarea class="act-textarea" rows="2" id="dco-fault" placeholder="e.g. EXTERNAL ALARM: AC MAINS FAIL" ' +
           'oninput="autoGrow(this);dcoUpdateField(\'fault\',this.value.trim())" ' +
           'autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true">' + esc(selCo.fault || '') + '</textarea></div>';
 
-        detailHtml += '<div class="desk-field-group wide"><span data-fi="notes" class="act-field-label" style="cursor:pointer" onclick="dcoOpenNoteFs()">Notes</span>' +
+        detailHtml += '<div class="desk-field-group wide"><span class="act-field-label" style="cursor:pointer" onclick="dcoOpenNoteFs()">Notes</span>' +
           renderNoteInline(selCo.notes || '', "dcoOpenNoteFs()", 'data-co-notes-inline') + '</div>' +
           '<textarea class="act-notes-area" id="co-notes-ta" style="display:none">' + esc(selCo.notes || '') + '</textarea>';
 
@@ -50933,13 +50899,13 @@
         <div class="act-detail-inner" style="display:flex;flex-direction:column;gap:14px">
           <!-- Date -->
           <div class="flex flex-col gap-1.5">
-            <label data-fi="date" for="co-date-input" class="act-field-label" style="cursor:pointer">Date</label>
+            <label for="co-date-input" class="act-field-label" style="cursor:pointer">Date</label>
             <input type="date" id="co-date-input" value="${date}" class="act-input" style="cursor:pointer"
               onchange="updateCoField('date', this.value)">
           </div>
           <!-- Ticket -->
           <div class="flex flex-col gap-1.5">
-            <label data-fi="ticket" for="co-ticket-input" class="act-field-label" style="cursor:pointer">Ticket Number</label>
+            <label for="co-ticket-input" class="act-field-label" style="cursor:pointer">Ticket Number</label>
             <textarea id="co-ticket-input" class="act-textarea" rows="1" style="resize:none;overflow:hidden" placeholder="e.g. R23482335"
               autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               oninput="this.value=this.value.replace(/\\n/g,'');updateCoField('ticket', this.value.trim())"
@@ -50947,7 +50913,7 @@
           </div>
           <!-- Location -->
           <div class="flex flex-col gap-1.5">
-            <label data-fi="location" for="co-site-display" class="act-field-label" style="cursor:pointer">Location</label>
+            <label for="co-site-display" class="act-field-label" style="cursor:pointer">Location</label>
             <div class="act-location-row">
               <input type="text" id="co-site-display" class="act-input" readonly
                 value="${site ? esc(site) : ''}"
@@ -50965,14 +50931,14 @@
           </div>
           <!-- Fault -->
           <div class="flex flex-col gap-1.5">
-            <label data-fi="fault" for="co-fault-input" class="act-field-label" style="cursor:pointer">Fault Description</label>
+            <label for="co-fault-input" class="act-field-label" style="cursor:pointer">Fault Description</label>
             <textarea id="co-fault-input" class="act-textarea" rows="1" placeholder="e.g. EXTERNAL ALARM: AC MAINS FAIL"
               autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               oninput="autoGrow(this);updateCoField('fault', this.value.trim())">${esc(fault)}</textarea>
           </div>
           <!-- Notes — moved below Fault Description -->
           <div class="flex flex-col gap-1.5">
-            <span data-fi="notes" class="act-field-label" style="cursor:pointer" onclick="openCoNoteFullscreen()">Notes</span>
+            <span class="act-field-label" style="cursor:pointer" onclick="openCoNoteFullscreen()">Notes</span>
             ${renderNoteInline(notes, `openCoNoteFullscreen()`, `data-co-notes-inline`)}
           </div>
           <textarea class="act-notes-area" id="co-notes-ta" style="display:none" autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
@@ -51825,24 +51791,24 @@
         </div>
         <div class="task-modal-body">
           <div class="flex flex-col gap-1.5">
-            <span data-fi="date" class="act-field-label">Date</span>
+            <span class="act-field-label">Date</span>
             <input type="date" id="co-date-input" value="${co.date || ''}" class="act-input" style="cursor:pointer" onchange="updateCoField('date',this.value);_coModalFlashSaved()">
           </div>
           <div class="flex flex-col gap-1.5">
-            <span data-fi="ticket" class="act-field-label">Ticket Number</span>
+            <span class="act-field-label">Ticket Number</span>
             <textarea id="co-ticket-input" class="act-textarea" rows="1" style="resize:none;overflow:hidden" placeholder="e.g. R23482335"
               autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               oninput="this.value=this.value.replace(/\\n/g,'');updateCoField('ticket',this.value.trim());_coModalFlashSaved()"
               onkeydown="if(event.key==='Enter')event.preventDefault()">${esc(co.ticket || '')}</textarea>
           </div>
           <div class="flex flex-col gap-1.5">
-            <span data-fi="location" class="act-field-label">Location</span>
+            <span class="act-field-label">Location</span>
             <input type="text" id="co-site-display" class="act-input" readonly value="${esc(co.site || '')}" placeholder="Tap to select location"
               style="cursor:pointer;user-select:none" autocomplete="new-password" data-lpignore="true"
               onclick="_coSiteCallback=(name)=>{document.getElementById('co-site-display').value=name;updateCoField('site',name);_coModalFlashSaved()};openLocationModal()">
           </div>
           <div class="flex flex-col gap-1.5">
-            <span data-fi="fault" class="act-field-label">Fault Description</span>
+            <span class="act-field-label">Fault Description</span>
             <textarea id="co-fault-input" class="act-textarea" rows="1" placeholder="e.g. EXTERNAL ALARM: AC MAINS FAIL"
               autocomplete="off" data-lpignore="true" data-form-type="other" data-1p-ignore="true"
               oninput="autoGrow(this);updateCoField('fault',this.value.trim());_coModalFlashSaved();_coModalRefreshTitle(this.value)">${esc(co.fault || '')}</textarea>
@@ -60348,17 +60314,17 @@ The state block is invisible to the user.`;
         <div class="vc-title">Add Entry</div>
         <div class="vc-heard"><strong>Heard:</strong> <span id="vc-heard-text"></span></div>
         <div class="vc-field">
-          <label data-fi="date" class="vc-label">Day</label>
+          <label class="vc-label">Day</label>
           <select id="vc-day" class="vc-input" autocomplete="off"></select>
         </div>
         <div class="vc-field">
-          <label data-fi="description" class="vc-label">Description</label>
+          <label class="vc-label">Description</label>
           <textarea id="vc-desc" class="vc-input" rows="1" placeholder="e.g. Routines" autocomplete="off"
             data-lpignore="true" data-form-type="other" data-1p-ignore="true" style="resize:none;overflow:hidden"
             oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
         </div>
         <div class="vc-field">
-          <label data-fi="location" class="vc-label">Location</label>
+          <label class="vc-label">Location</label>
           <div style="display:flex;gap:8px;align-items:center">
             <input id="vc-loc" class="vc-input" type="text" placeholder="Town name or code"
               style="flex:1;min-width:0;cursor:pointer" autocomplete="new-password" data-lpignore="true"
@@ -60377,7 +60343,7 @@ The state block is invisible to the user.`;
         <div class="vc-field">
           <div style="display:flex;gap:12px">
             <div class="hrs-box" style="flex:1">
-              <label data-fi="hours" class="vc-label" style="display:block;margin-bottom:8px">Ordinary HRS</label>
+              <label class="vc-label" style="display:block;margin-bottom:8px">Ordinary HRS</label>
               <div class="hrs-stepper" style="display:flex;align-items:center">
                 <button type="button" onclick="stepVcHrs('vc-hrs',-1)">−</button>
                 <input id="vc-hrs" type="text" class="val" inputmode="decimal" pattern="[0-9.]*" value="0"
@@ -60387,7 +60353,7 @@ The state block is invisible to the user.`;
               </div>
             </div>
             <div class="hrs-box ot-box" style="flex:1">
-              <label data-fi="hours" class="vc-label act-field-label-ot" style="display:block;margin-bottom:8px">Overtime HRS</label>
+              <label class="vc-label act-field-label-ot" style="display:block;margin-bottom:8px">Overtime HRS</label>
               <div class="hrs-stepper" style="display:flex;align-items:center">
                 <button type="button" onclick="stepVcHrs('vc-ot',-1)">−</button>
                 <input id="vc-ot" type="text" class="val" inputmode="decimal" pattern="[0-9.]*" value="0"
@@ -60399,7 +60365,7 @@ The state block is invisible to the user.`;
           </div>
         </div>
         <div class="vc-field">
-          <label data-fi="codes" class="vc-label">Work Codes</label>
+          <label class="vc-label">Work Codes</label>
           <div class="vc-codes-wrap" id="vc-codes-wrap" onclick="openVoiceCodeModal()"></div>
         </div>
         <div class="vc-btns">
@@ -60417,13 +60383,13 @@ The state block is invisible to the user.`;
         <div class="vc-title">Add Note</div>
         <div class="vc-heard"><strong>Heard:</strong> <span id="nvc-heard-text"></span></div>
         <div class="vc-field">
-          <label data-fi="description" class="vc-label">Description</label>
+          <label class="vc-label">Description</label>
           <textarea id="nvc-desc" class="vc-input" rows="2" placeholder="Note title" autocomplete="off"
             data-lpignore="true" data-form-type="other" data-1p-ignore="true" style="resize:none;overflow:hidden"
             oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
         </div>
         <div class="vc-field">
-          <label data-fi="location" class="vc-label">Location</label>
+          <label class="vc-label">Location</label>
           <div style="display:flex;gap:8px;align-items:center">
             <input id="nvc-loc" class="vc-input" type="text" placeholder="Town or site"
               style="flex:1;min-width:0;cursor:pointer" autocomplete="new-password" data-lpignore="true"
@@ -60440,7 +60406,7 @@ The state block is invisible to the user.`;
           </div>
         </div>
         <div class="vc-field">
-          <label data-fi="date" class="vc-label">Date</label>
+          <label class="vc-label">Date</label>
           <div style="position:relative">
             <div id="nvc-date-display" class="vc-input" style="cursor:pointer;line-height:38px;padding:0 12px"
               onclick="this.nextElementSibling.showPicker?this.nextElementSibling.showPicker():this.nextElementSibling.click()">
@@ -60451,7 +60417,7 @@ The state block is invisible to the user.`;
           </div>
         </div>
         <div class="vc-field">
-          <label data-fi="priority" class="vc-label">Priority</label>
+          <label class="vc-label">Priority</label>
           <div id="nvc-priority-dots" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <button type="button" class="note-pri-dot pd-high" data-pri="high" onclick="setNvcPriority('high')"
               title="High"></button>
@@ -60465,11 +60431,11 @@ The state block is invisible to the user.`;
           </div>
         </div>
         <div class="vc-field">
-          <label data-fi="folder" class="vc-label">Category</label>
+          <label class="vc-label">Category</label>
           <div id="nvc-category-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"></div>
         </div>
         <div class="vc-field">
-          <label data-fi="reminder" class="vc-label">Reminder</label>
+          <label class="vc-label">Reminder</label>
           <div id="nvc-reminder-wrap"></div>
         </div>
         <div class="vc-btns">
