@@ -11357,22 +11357,27 @@
     #tt-tbar-sheet button {
       flex: 1 1 0;
       min-width: 0;
-      height: 46px;
+      height: 52px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
       border: 1px solid var(--border);
       background: var(--bg-card-alt);
       color: var(--text-secondary);
       border-radius: 11px;
       padding: 0;
-      font: inherit;
+      font-family: inherit;
       cursor: pointer;
     }
 
     #tt-tbar-sheet button svg {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
     }
 
     #tt-tbar-sheet button.tt-tbar-on {
@@ -11432,8 +11437,8 @@
     }
 
     #tt-tbar-row button.tt-tbar-plus svg {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
     }
 
     #tt-tbar-row button.tt-tbar-plus {
@@ -24481,7 +24486,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.53';
+    const VERSION = '6.9.54';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -57406,6 +57411,19 @@ QUESTION: ${query}`;
       return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + own + '</svg>';
     }
 
+    // One-word caption under each icon — the open group (Row, Column…) gives the rest.
+    function _ttTbarCaption(action, fullName) {
+      return {
+        'row-before': 'Above', 'row-after': 'Below', 'thr': 'Header', 'row-del': 'Delete',
+        'col-before': 'Left', 'col-after': 'Right', 'col-narrow': 'Narrow', 'col-wide': 'Wide', 'col-del': 'Delete',
+        'valign-top': 'Top', 'valign-middle': 'Middle', 'valign-bottom': 'Bottom',
+        'merge-right': 'Merge →', 'merge-down': 'Merge ↓', 'merge-sel': 'Merge', 'split': 'Split',
+        'sel-start': 'Select', 'sel-extend': 'To here', 'sel-clear': 'Cancel',
+        'table-select': 'Select', 'fit-content': 'Fit', 'reset-style': 'Reset',
+        'insert-p-before': 'Line ↑', 'insert-p-after': 'Line ↓', 'table-del': 'Delete'
+      }[action] || fullName;
+    }
+
     function _ttRenderTbarSheet() {
       const sheet = document.getElementById('tt-tbar-sheet');
       if (!sheet) return;
@@ -57413,7 +57431,7 @@ QUESTION: ${query}`;
       sheet.classList.toggle('open', !!_ttTbarTab);
       if (!_ttTbarTab) { sheet.innerHTML = ''; return; }
       let html = _ttTbarButtons(_ttTbarTab).map(b =>
-        '<button type="button" title="' + b[0] + '" aria-label="' + b[0] + '" class="' + (b[2] ? 'tt-tbar-' + b[2] : '') + '" onclick="_ttTbarDo(\'' + b[1] + '\')">' + _ttTbarIcon(b[1]) + '</button>').join('');
+        '<button type="button" title="' + b[0] + '" aria-label="' + b[0] + '" class="' + (b[2] ? 'tt-tbar-' + b[2] : '') + '" onclick="_ttTbarDo(\'' + b[1] + '\')">' + _ttTbarIcon(b[1]) + _ttTbarCaption(b[1], b[0]) + '</button>').join('');
       if (_ttTbarTab === 'cell') {
         html += '<div class="tt-tbar-swatches">' + ['', '#ffffff', '#dbeafe', '#dcfce7', '#fef9c3', '#fee2e2', '#ede9fe', '#f1f5f9'].map(c =>
           '<button type="button" title="' + (c ? 'Cell colour' : 'No colour') + '" style="background:' + (c || 'var(--bg-page)') + '" onclick="_ttTbarDo(\'bg:' + c + '\')">' + (c ? '' : '✕') + '</button>').join('') + '</div>';
@@ -61726,7 +61744,7 @@ The state block is invisible to the user.`;
       <div id="tt-tbar" onmousedown="event.preventDefault()">
         <div id="tt-tbar-sheet"></div>
         <div id="tt-tbar-row">
-          <button type="button" class="tt-tbar-plus" title="Add row below" aria-label="Add row below" onclick="_ttTbarDo('add-row')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="16" height="9" rx="1.5"/><line x1="10" y1="13" x2="10" y2="18"/><line x1="7" y1="15.5" x2="13" y2="15.5"/></svg></button>
+          <button type="button" class="tt-tbar-plus" title="Add row below" aria-label="Add row below" onclick="_ttTbarDo('add-row')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="16" height="9" rx="1.5"/><line x1="10" y1="13" x2="10" y2="18"/><line x1="7" y1="15.5" x2="13" y2="15.5"/></svg>Add row</button>
           <span></span>
           <button type="button" data-tab="row" onclick="_ttTbarTabToggle('row')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><rect x="2" y="8" width="16" height="4" fill="currentColor"/></svg>Row</button>
           <button type="button" data-tab="col" onclick="_ttTbarTabToggle('col')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><rect x="7.5" y="3" width="5" height="14" fill="currentColor"/></svg>Column</button>
