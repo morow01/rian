@@ -24491,7 +24491,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.58';
+    const VERSION = '6.9.59';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -24993,6 +24993,21 @@
         _applyLocationValue(val);
         closeLocationModal();
       }
+    }
+
+    // Paste Fault location: tap the field to search, same as on a task
+    function _ptPickSite() {
+      _coSiteCallback = name => {
+        const input = document.getElementById('pt-site');
+        if (!input) return;
+        input.value = name;
+        const map = document.getElementById('pt-site-map');
+        if (map) {
+          map.href = _activityLocationMapUrl(name) || '#';
+          map.hidden = !name;
+        }
+      };
+      openLocationModal();
     }
 
     function _applyLocationValue(val) {
@@ -52372,17 +52387,14 @@
         row('Fault / Description', p.fault, 'fault') +
         `<div>
           <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:3px">Location</div>
-          <div style="display:flex;gap:8px;align-items:center">
-            <input id="pt-site" type="text" value="${escAttr(p.site || (p.siteCode ? p.siteCode + ' (not matched)' : ''))}" class="act-input"
-              style="flex:1;min-width:0;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary)">
-            <button type="button"
-              onclick="_coSiteCallback=(name)=>{document.getElementById('pt-site').value=name;}; openLocationModal();"
-              style="flex-shrink:0;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">
-              <svg class="loc-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
-                style="display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--text-muted)">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-              </svg>Site
-            </button>
+          <div class="act-location-row">
+            <input id="pt-site" type="text" readonly value="${escAttr(p.site || (p.siteCode ? p.siteCode + ' (not matched)' : ''))}" class="act-input"
+              placeholder="Town name or code…" onclick="_ptPickSite()"
+              style="flex:1;min-width:0;cursor:pointer;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary)">
+            <a id="pt-site-map" class="act-map-btn" title="Open location in Google Maps" aria-label="Open location in Google Maps" target="_blank" rel="noopener noreferrer"
+              href="${escAttr(_activityLocationMapUrl(p.site || '') || '#')}" ${p.site ? '' : 'hidden'}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </a>
           </div>
         </div>` +
         `<div>

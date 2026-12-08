@@ -49,7 +49,7 @@ A Progressive Web App for field technicians — timesheets, notes (TipTap rich t
 ## Version
 `const VERSION = 'x.y.z'` in `app.html` (~line 18699). Bump on every change. Only location that needs updating (index.html version references are static).
 **Patch (z) must not exceed 99.** When a bump would take it to 100, bump the minor version instead and reset patch to 0 (e.g. `6.7.99` → `6.8.0`, never `6.7.100`). 6.7.100–6.7.102 already broke this rule and were left as-is rather than rewriting pushed history — the rule applies from 6.8.0 onward.
-Current version: **6.9.58**
+Current version: **6.9.59**
 
 **12 themes active**: `claude` (default light), `dark` (slate-based), `champagne`, `champagne-dark`, `ios`, `apple` (macOS), `gray` (Grayscale), `gameboy` (Game Boy), `win31` (Win 3.1), `lcd` (LCD), `spectrum` (ZX Spectrum), `retro` (Retro). Theme picker lives in ☰ menu → Display. Switcher at `setTheme(key)`, registry at `THEME_META`.
 
@@ -604,6 +604,9 @@ Clicking where there is no text line (between a table and a rule, etc.) gives Pr
 
 ### Toolbar dropdowns cut off at the screen edge (v6.9.57)
 Heading / list / table / font-size menus (and the Journal editor's) were placed at the button's left edge with no check, so a button near the right edge pushed the menu off screen. All now go through `_ttPlaceDrop()`: clamps to the viewport width and caps the height (scrolls inside).
+
+### Paste Fault location uses the task location search (v6.9.59)
+The Confirm Details sheet had a free-text Location input (typing searched nothing) with a separate **Site** button. The field now opens the same location search modal as a task on tap (`_ptPickSite`, readonly input, typed text can still be accepted with Done) and has the same map button. The two voice-entry confirm sheets (`vc-loc`, `nvc-loc`) still use the old input + Site button.
 
 ### Firestore IndexedDB Cache Corruption
 `?cleanup=1` URL parameter nukes Firestore's local IndexedDB caches (built into app since v5.1.79). Use when sync behaves inconsistently — `get({source:'server'})` can return cached data from corrupted IndexedDB even when claiming server source. Ad blockers (uBlock Origin Lite) can also interfere with Firestore network requests.
