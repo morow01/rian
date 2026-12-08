@@ -24486,7 +24486,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.54';
+    const VERSION = '6.9.55';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -30170,6 +30170,11 @@
                     <span class="menu-row-icon">${_mIcon('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>')}</span>
                     <span class="menu-row-body"><span class="menu-row-label">Voice button</span><span id="menu-mic-fab-sub" class="menu-row-sub">${state.micFabHidden ? 'Hidden — tap to show' : 'Visible — tap to hide'}</span></span>
                     ${_menuTogTrack(!state.micFabHidden, 'menu-mic-fab')}
+                  </button>`,
+        `<button id="menu-table-bar-btn" class="menu-row" onclick="toggleTableBar()">
+                    <span class="menu-row-icon">${_mIcon('<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="12" y1="9" x2="12" y2="21"/>')}</span>
+                    <span class="menu-row-body"><span class="menu-row-label">Table bar</span><span id="menu-table-bar-sub" class="menu-row-sub">${_ttTableBarOn() ? 'Bottom bar on phone and tablet' : 'Off — toolbar and ⋮ menu'}</span></span>
+                    ${_menuTogTrack(_ttTableBarOn(), 'menu-table-bar')}
                   </button>`,
         `<button id="menu-card-style-btn" class="menu-row" onclick="setTaskStyle(getTaskStyle()==='modal'?'expand':'modal')">
                     <span class="menu-row-icon">${_mIcon(_MI.display)}</span>
@@ -57362,7 +57367,27 @@ QUESTION: ${query}`;
     // desktops keep the toolbar and ⋮ menu.
     let _ttTbarTab = null;   // 'row' | 'col' | 'cell' | 'table' | null
 
+    // ☰ → Display → Table bar (per device; on unless switched off)
+    function _ttTableBarOn() {
+      try { return localStorage.getItem('rian_table_bar') !== 'off'; } catch (e) { return true; }
+    }
+
+    function toggleTableBar() {
+      const on = !_ttTableBarOn();
+      try { localStorage.setItem('rian_table_bar', on ? 'on' : 'off'); } catch (e) { }
+      const sub = document.getElementById('menu-table-bar-sub');
+      const track = document.getElementById('menu-table-bar-track');
+      const pill = document.getElementById('menu-table-bar-pill');
+      if (sub && track && pill) {
+        sub.textContent = on ? 'Bottom bar on phone and tablet' : 'Off — toolbar and ⋮ menu';
+        track.style.background = on ? 'var(--accent)' : 'var(--border-strong)';
+        pill.style.left = on ? '18px' : '2px';
+      }
+      if (!on) _ttHideTableBar();
+    }
+
     function _ttUseTableBar() {
+      if (!_ttTableBarOn()) return false;
       return !_isDesktop() || window.matchMedia('(pointer: coarse)').matches;
     }
 
