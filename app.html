@@ -11312,6 +11312,57 @@
       box-shadow: 0 8px 28px rgba(var(--shadow-rgb), 0.16);
       padding: 10px;
       width: 210px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* whole-block selection (table + the lines around it) */
+    #tt-block-hl {
+      position: absolute;
+      pointer-events: none;
+      border: 2px solid var(--accent);
+      background: rgba(var(--accent-rgb), 0.12);
+      border-radius: 8px;
+      z-index: 5;
+    }
+
+    #tt-block-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10025;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(var(--shadow-rgb), 0.12);
+    }
+
+    #tt-block-bar button {
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #tt-block-bar button:disabled {
+      opacity: 0.4;
+    }
+
+    #tt-block-bar .tt-bb-del {
+      background: var(--btn-danger-bg);
+      color: var(--btn-danger-color);
+      border-color: var(--btn-danger-border);
     }
 
     .tcp-section {
@@ -24293,7 +24344,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.50';
+    const VERSION = '6.9.51';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -54862,7 +54913,7 @@ QUESTION: ${query}`;
     async function _loadTipTapModules() {
       if (_tiptapModules) return _tiptapModules;
       const [
-        { Editor, Node: TipTapNode, Extension: TipTapExtension, NodeSelection, DOMParser: PmDOMParser },
+        { Editor, Node: TipTapNode, Extension: TipTapExtension, NodeSelection, DOMParser: PmDOMParser, getHTMLFromFragment },
         { Plugin: PmPlugin, PluginKey: PmPluginKey },
         { undo: PmUndo, redo: PmRedo, undoDepth: PmUndoDepth, redoDepth: PmRedoDepth },
         { default: StarterKit },
@@ -54904,6 +54955,7 @@ QUESTION: ${query}`;
         'https://esm.sh/@tiptap/extension-superscript@2.4.0',
         'https://esm.sh/@tiptap/extension-image@2.4.0',
       ]);
+      _ttHtmlFromFragment = getHTMLFromFragment;
       // Extend TableCell to support per-cell background colour & vertical alignment
       function _cellStyleAttrs(attrs) {
         const styles = [];
@@ -56060,6 +56112,7 @@ QUESTION: ${query}`;
           _scheduleTaskSortableInit(); // also calls initImageDrag via shared timer
           requestAnimationFrame(_ttStripDefaultTableWidths);
           _ttEnsureTrailingParagraph(editor);
+          if (_ttBlockSel) _ttEndBlockSel();
         },
         onSelectionUpdate({ editor }) {
           _ttUpdateToolbar(editor);
@@ -57106,6 +57159,7 @@ QUESTION: ${query}`;
 
     function _ttUpdateCellTrigger(editor) {
       const cellTrigger = document.getElementById('tt-cell-trigger');
+      if (_ttBlockSel) { if (cellTrigger) cellTrigger.style.display = 'none'; return; }   // keep ⋮ off the highlight
       const cellPopup = document.getElementById('tt-cell-popup');
       if (!cellTrigger || !editor || !editor.isActive('table')) {
         if (cellTrigger) cellTrigger.style.display = 'none';
@@ -57154,20 +57208,154 @@ QUESTION: ${query}`;
       }
     }
 
+    function _ttTableAt($head) {
+      if (!$head) return null;
+      for (let d = $head.depth; d > 0; d--) {
+        if ($head.node(d).type.spec.tableRole === 'table') return { depth: d, from: $head.before(d), to: $head.after(d) };
+      }
+      return null;
+    }
+
+    // ── Whole-block selection (table + neighbouring lines) ──
+    // Touch selection can't reach across a table (ProseMirror turns it into a cell
+    // selection), so this picks whole blocks instead: start on a table, grow it line
+    // by line above / below, then Copy, Cut or Delete the lot. The highlight is an
+    // overlay OUTSIDE ProseMirror — adding classes to its nodes makes it redraw them.
+    let _ttBlockSel = null;   // { parentStart, from, to } — child indexes of the table's parent
+    let _ttHtmlFromFragment = null;
+
+    function _ttBlockParent() {
+      const doc = _tiptapEditor.state.doc;
+      return _ttBlockSel.parentStart === 0 ? doc : doc.resolve(_ttBlockSel.parentStart).parent;
+    }
+
+    function _ttBlockPos(index) {
+      const parent = _ttBlockParent();
+      let pos = _ttBlockSel.parentStart;
+      for (let i = 0; i < index; i++) pos += parent.child(i).nodeSize;
+      return pos;
+    }
+
+    function _ttBlockRange() {
+      return { from: _ttBlockPos(_ttBlockSel.from), to: _ttBlockPos(_ttBlockSel.to + 1) };
+    }
+
+    function _ttStartBlockSel($head) {
+      const t = _ttTableAt($head);
+      if (!_tiptapEditor || !t) { showToast('Place cursor in a table first'); return; }
+      const index = $head.index(t.depth - 1);
+      _ttBlockSel = { parentStart: $head.start(t.depth - 1), from: index, to: index };
+      try { _tiptapEditor.view.dom.blur(); } catch (e) { }
+      _ttPaintBlockSel();
+    }
+
+    function _ttGrowBlockSel(dir) {
+      if (!_ttBlockSel || !_tiptapEditor) return;
+      const last = _ttBlockParent().childCount - 1;
+      if (dir < 0) _ttBlockSel.from = Math.max(0, _ttBlockSel.from - 1);
+      else _ttBlockSel.to = Math.min(last, _ttBlockSel.to + 1);
+      _ttPaintBlockSel();
+      const hl = document.getElementById('tt-block-hl');
+      const host = document.getElementById('note-fs-editor');
+      if (hl && host) {   // keep the edge that just grew in view
+        const edge = dir < 0 ? hl.offsetTop : hl.offsetTop + hl.offsetHeight;
+        if (edge < host.scrollTop + 8) host.scrollTop = Math.max(0, edge - 24);
+        else if (edge > host.scrollTop + host.clientHeight - 70) host.scrollTop = edge - host.clientHeight + 90;
+      }
+    }
+
+    function _ttPaintBlockSel() {
+      const host = document.getElementById('note-fs-editor');
+      const bar = document.getElementById('tt-block-bar');
+      if (!_ttBlockSel || !host || !bar) return;
+      let hl = document.getElementById('tt-block-hl');
+      if (!hl) { hl = document.createElement('div'); hl.id = 'tt-block-hl'; }
+      if (hl.parentNode !== host) host.appendChild(hl);
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      const rects = [];
+      for (let i = _ttBlockSel.from; i <= _ttBlockSel.to; i++) {
+        const dom = _tiptapEditor.view.nodeDOM(_ttBlockPos(i));
+        if (dom && dom.getBoundingClientRect) rects.push(dom.getBoundingClientRect());
+      }
+      if (!rects.length) return;
+      const hr = host.getBoundingClientRect();
+      const scale = (host.offsetWidth && hr.width) ? hr.width / host.offsetWidth : 1;
+      const top = Math.min(...rects.map(r => r.top));
+      const bottom = Math.max(...rects.map(r => r.bottom));
+      const left = Math.min(...rects.map(r => r.left));
+      const right = Math.max(...rects.map(r => r.right));
+      hl.style.top = ((top - hr.top) / scale + host.scrollTop - 4) + 'px';
+      hl.style.left = ((left - hr.left) / scale + host.scrollLeft - 4) + 'px';
+      hl.style.width = ((right - left) / scale + 8) + 'px';
+      hl.style.height = ((bottom - top) / scale + 8) + 'px';
+      bar.style.display = 'flex';
+      _ttUpdateCellTrigger(_tiptapEditor);
+      document.getElementById('tt-bb-up').disabled = _ttBlockSel.from === 0;
+      document.getElementById('tt-bb-down').disabled = _ttBlockSel.to >= _ttBlockParent().childCount - 1;
+    }
+
+    function _ttEndBlockSel() {
+      _ttBlockSel = null;
+      const hl = document.getElementById('tt-block-hl');
+      if (hl) hl.remove();
+      const bar = document.getElementById('tt-block-bar');
+      if (bar) bar.style.display = 'none';
+    }
+
+    function _ttCopyRange(from, to) {
+      const st = _tiptapEditor.state;
+      const html = _ttHtmlFromFragment(st.doc.slice(from, to).content, st.schema);
+      const text = st.doc.textBetween(from, to, '\n', ' ');
+      let done = false;
+      const onCopy = ev => {
+        ev.clipboardData.setData('text/html', html);
+        ev.clipboardData.setData('text/plain', text);
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        done = true;
+      };
+      document.addEventListener('copy', onCopy, true);
+      try { document.execCommand('copy'); } catch (e) { }
+      document.removeEventListener('copy', onCopy, true);
+      return done;
+    }
+
+    async function _ttBlockAction(action) {
+      if (!_ttBlockSel || !_tiptapEditor) return;
+      const { from, to } = _ttBlockRange();
+      if (action === 'copy' || action === 'cut') {
+        if (!_ttCopyRange(from, to)) { showToast('Copy failed'); return; }
+        if (action === 'copy') { showToast('Copied'); _ttEndBlockSel(); return; }
+      } else {
+        const ok = await showAppDialog({ title: 'Delete Selection', message: 'Delete everything highlighted?', confirmText: 'Delete', danger: true });
+        if (!ok) return;
+      }
+      _ttEndBlockSel();
+      _tiptapEditor.chain().focus().command(({ tr }) => { tr.delete(from, to); return true; }).run();
+      showToast(action === 'cut' ? 'Cut' : 'Deleted');
+    }
+
+    // tapping back into the note leaves block selection
+    document.addEventListener('click', ev => {
+      if (_ttBlockSel && ev.target && ev.target.closest && ev.target.closest('#note-fs-editor .ProseMirror')) _ttEndBlockSel();
+    });
+
     function _ttPositionCellPopup() {
       const popup = document.getElementById('tt-cell-popup');
       const trigger = document.getElementById('tt-cell-trigger');
       if (!popup || !trigger || trigger.style.display === 'none') return;
       const tr = trigger.getBoundingClientRect();
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
       const pw = 218;
       const headerEl = document.querySelector('#note-fs-modal > div > div');
       const headerBottom = headerEl ? Math.ceil(headerEl.getBoundingClientRect().bottom) + 4 : 64;
       let left = tr.right + 6;
       if (left + pw > vw - 8) left = tr.left - pw - 6;
-      let top = Math.max(headerBottom, tr.top);
-      if (top + 390 > vh) top = Math.max(headerBottom, vh - 396);
+      // Use the real height (the menu has grown well past the old 390px guess) and
+      // never let it run off the screen — it scrolls inside if the screen is short.
+      popup.style.maxHeight = Math.max(160, vh - headerBottom - 8) + 'px';
+      const top = Math.min(tr.top, vh - popup.offsetHeight - 8);
       popup.style.left = Math.max(8, left) + 'px';
       popup.style.top = Math.max(headerBottom, top) + 'px';
     }
@@ -57354,7 +57542,13 @@ QUESTION: ${query}`;
       else if (action === 'col-del') { showAppDialog({ title: 'Delete Column', message: 'Delete this column and all its content?', confirmText: 'Delete', danger: true }).then(ok => { if (ok) e.chain().focus().deleteColumn().run(); }); }
       else if (action === 'insert-p-before') { _ttInsertParagraphBeforeTable(e, _resolvedHead()); }
       else if (action === 'insert-p-after') { _ttInsertParagraphAfterTable(e, _resolvedHead()); }
-      else if (action === 'table-del') { e.chain().focus().deleteTable().run(); }
+      else if (action === 'table-del') {
+        const t = _ttTableAt(_resolvedHead());
+        if (!t) { showToast('Place cursor in a table first'); return; }
+        showAppDialog({ title: 'Delete Table', message: 'Delete this table and everything in it?', confirmText: 'Delete', danger: true })
+          .then(ok => { if (ok) e.chain().focus().command(({ tr }) => { tr.delete(t.from, t.to); return true; }).run(); });
+      }
+      else if (action === 'table-select') { _ttStartBlockSel(_resolvedHead()); }
       else if (action === 'thr') { _ttToggleRowHeader(e, _resolvedHead()); }
       else if (action === 'valign-top') { _ttSetCellVAlign(e, 'top', _resolvedHead()); }
       else if (action === 'valign-middle') { _ttSetCellVAlign(e, 'middle', _resolvedHead()); }
@@ -59142,6 +59336,7 @@ QUESTION: ${query}`;
     }
 
     async function closeNoteFullscreen() {
+      _ttEndBlockSel();
       // Persist scroll + cursor so the next open restores position
       if (_tiptapEditor) {
         try {
@@ -61021,6 +61216,22 @@ The state block is invisible to the user.`;
         </button>
         <!-- Cell actions popup -->
         <div id="tt-cell-popup">
+          <div class="tcp-section">Table</div>
+          <div class="tcp-grid" style="grid-template-columns:1fr 1fr">
+            <button class="tcp-btn" onmousedown="event.preventDefault()" onclick="_ttCellAct('table-select')"><svg
+                viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="3" y="3" width="14" height="14" rx="1.5" stroke-dasharray="3 2.5" />
+                <rect x="7" y="7" width="6" height="6" rx="1" />
+              </svg>Select table</button>
+            <button class="tcp-btn tcp-del" onmousedown="event.preventDefault()" onclick="_ttCellAct('table-del')"><svg
+                viewBox="0 0 20 20">
+                <rect x="2" y="2" width="16" height="16" rx="1.5" />
+                <line x1="5" y1="5" x2="15" y2="15" />
+                <line x1="15" y1="5" x2="5" y2="15" />
+              </svg>Delete table</button>
+          </div>
+          <div class="tcp-sep"></div>
           <div class="tcp-section">Row</div>
           <div class="tcp-grid" style="grid-template-columns:1fr;margin-bottom:5px">
             <button id="tcp-thr-btn" class="tcp-btn" style="justify-content:center" onmousedown="event.preventDefault()"
@@ -61162,24 +61373,14 @@ The state block is invisible to the user.`;
                 <path d="M3 3v5h5" />
               </svg>Reset table style</button>
           </div>
-          <!-- Split + Delete always visible, side by side -->
-          <div class="tcp-grid" style="grid-template-columns:1fr 1fr;margin-top:5px">
+          <!-- Split cell -->
+          <div class="tcp-grid" style="grid-template-columns:1fr;margin-top:5px">
             <button class="tcp-btn" onmousedown="event.preventDefault()" onclick="_ttCellAct('split')"><svg
                 viewBox="0 0 20 20">
                 <rect x="2" y="2" width="16" height="16" rx="1.5" />
                 <line x1="10" y1="2" x2="10" y2="18" />
                 <line x1="2" y1="10" x2="18" y2="10" />
               </svg>Split cell</button>
-            <button class="tcp-btn tcp-del" onmousedown="event.preventDefault()" onclick="_ttCellAct('table-del')"><svg
-                viewBox="0 0 20 20">
-                <rect x="2" y="2" width="16" height="16" rx="1.5" />
-                <line x1="2" y1="7" x2="18" y2="7" />
-                <line x1="2" y1="13" x2="18" y2="13" />
-                <line x1="7" y1="2" x2="7" y2="18" />
-                <line x1="13" y1="2" x2="13" y2="18" />
-                <line x1="5" y1="5" x2="15" y2="15" />
-                <line x1="15" y1="5" x2="5" y2="15" />
-              </svg>Delete table</button>
           </div>
         </div>
         <!-- Hidden image file inputs -->
@@ -61213,6 +61414,15 @@ The state block is invisible to the user.`;
       </div><!-- end tt-toolbar-wrap -->
       <!-- TipTap editor area -->
       <div id="note-fs-editor"></div>
+      <!-- Block selection bar: table plus the lines around it -->
+      <div id="tt-block-bar" onmousedown="event.preventDefault()">
+        <button id="tt-bb-up" onclick="_ttGrowBlockSel(-1)">▲ Line above</button>
+        <button id="tt-bb-down" onclick="_ttGrowBlockSel(1)">▼ Line below</button>
+        <button onclick="_ttBlockAction('copy')">Copy</button>
+        <button onclick="_ttBlockAction('cut')">Cut</button>
+        <button class="tt-bb-del" onclick="_ttBlockAction('delete')">Delete</button>
+        <button onclick="_ttEndBlockSel()" title="Done">✕</button>
+      </div>
       <!-- Selection action bar: shown when text is selected -->
       <div id="tt-sel-bar">
         <button id="tt-sel-more-btn" onclick="_ttExpandSelection()"

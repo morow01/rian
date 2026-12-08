@@ -49,7 +49,7 @@ A Progressive Web App for field technicians — timesheets, notes (TipTap rich t
 ## Version
 `const VERSION = 'x.y.z'` in `app.html` (~line 18699). Bump on every change. Only location that needs updating (index.html version references are static).
 **Patch (z) must not exceed 99.** When a bump would take it to 100, bump the minor version instead and reset patch to 0 (e.g. `6.7.99` → `6.8.0`, never `6.7.100`). 6.7.100–6.7.102 already broke this rule and were left as-is rather than rewriting pushed history — the rule applies from 6.8.0 onward.
-Current version: **6.9.50**
+Current version: **6.9.51**
 
 **12 themes active**: `claude` (default light), `dark` (slate-based), `champagne`, `champagne-dark`, `ios`, `apple` (macOS), `gray` (Grayscale), `gameboy` (Game Boy), `win31` (Win 3.1), `lcd` (LCD), `spectrum` (ZX Spectrum), `retro` (Retro). Theme picker lives in ☰ menu → Display. Switcher at `setTheme(key)`, registry at `THEME_META`.
 
@@ -592,6 +592,9 @@ In `TaskItemWithHandle`, the label click handler calls `preventDefault()` and se
 
 ### "Remedy" is now "Helix" in the UI (v6.9.50)
 The ticket system is called Helix everywhere the user reads it (task pill, button, banners, anomaly list, landing page). Internal names are deliberately unchanged — the saved task field `remedyPending`, the `remedy-*` CSS classes and function names — renaming the field would drop the flag on existing tasks.
+
+### Table cell menu: off-screen, Delete table, selecting across a table (v6.9.51)
+The ⋮ cell menu had grown to ~740px while `_ttPositionCellPopup` still assumed 390px, so its bottom (including the existing **Delete table**) ran off a tablet screen. It now measures itself, caps `max-height` to the visual viewport and scrolls inside. A **Table** section at the top has **Select table** and **Delete table** (confirm dialog). Touch selection can't cross a table (ProseMirror makes it a cell selection), so Select table starts a **block selection** (`_ttBlockSel`, `_ttStartBlockSel/_ttGrowBlockSel/_ttBlockAction`): bottom bar `#tt-block-bar` with ▲ Line above / ▼ Line below (whole sibling blocks), Copy / Cut / Delete / ✕. The highlight `#tt-block-hl` is an overlay outside ProseMirror (classes on its nodes get redrawn away). Copy writes HTML + text through a `copy` event (needs a real tap — a scripted call gets no event), so pasting keeps real tables. Any edit, tap in the note or closing the editor ends the selection. Not yet tried on a device.
 
 ### Firestore IndexedDB Cache Corruption
 `?cleanup=1` URL parameter nukes Firestore's local IndexedDB caches (built into app since v5.1.79). Use when sync behaves inconsistently — `get({source:'server'})` can return cached data from corrupted IndexedDB even when claiming server source. Ad blockers (uBlock Origin Lite) can also interfere with Firestore network requests.
