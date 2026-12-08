@@ -597,6 +597,28 @@
       gap: 8px;
     }
 
+    /* Location pin → text spacing matches the field-label icons (5px visible).
+       Parents that already have a flex gap only add the difference. */
+    .loc-pin {
+      margin-right: 5px !important;
+    }
+
+    .note-meta-item .loc-pin,
+    .ai-card-meta-item .loc-pin,
+    [style*="gap:4px"] > .loc-pin {
+      margin-right: 1px !important;
+    }
+
+    [style*="gap:3px"] > .loc-pin {
+      margin-right: 2px !important;
+    }
+
+    .note-confirm-preview-meta .loc-pin,
+    .task-picker-preview-meta .loc-pin,
+    .remind-preview-meta .loc-pin {
+      margin-right: 0 !important;
+    }
+
     .act-loc-txt {
       font-size: 13px;
       color: var(--text-muted);
@@ -24305,7 +24327,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.46';
+    const VERSION = '6.9.47';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -24841,7 +24863,7 @@
             const existing = metaRow.querySelector('.note-meta-item');
             if (existing) existing.remove();
             if (val) {
-              const pinSvg = `<svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+              const pinSvg = `<svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
               const item = document.createElement('div');
               item.className = 'note-meta-item';
               item.innerHTML = pinSvg + `<span>${esc(val.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span>`;
@@ -24861,7 +24883,7 @@
         if (!act) return;
         act.location = val;
         scheduleAutoSave();
-        const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+        const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
         const locHtml = val ? `${pinSvg}${esc(val)}` : '<span style="opacity:0.4">No location</span>';
         // Collapsed card row
         const rowLocEl = document.querySelector(`[data-row-loc="${actId}"]`);
@@ -28161,7 +28183,7 @@
 
       // Icon
       const iconSvg = isSite
-        ? '<svg width="14" height="14" viewBox="0 0 24 24" style="color:none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+        ? '<svg class="loc-pin" width="14" height="14" viewBox="0 0 24 24" style="color:none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
         : isYear
           ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
           : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
@@ -31617,7 +31639,7 @@
             '<div class="act-desc-txt">' + (esc(act.description) || '<span style="opacity:0.4;font-weight:400;font-style:italic">No description</span>') + '</div>' +
             '<div class="act-row2">' +
             '<div class="act-loc-txt">' +
-            (act.location ? '<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(act.location) : '<span style="opacity:0.4">No location</span>') +
+            (act.location ? '<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(act.location) : '<span style="opacity:0.4">No location</span>') +
             '</div>' +
             '<div class="act-pill-row">' +
             (ord > 0 ? '<span class="pill-hrs">' + ord + 'h</span>' : '') +
@@ -31718,7 +31740,7 @@
         '<div class="act-desc-txt">' + (esc(act.description) || '<span style="opacity:0.4;font-weight:400;font-style:italic">No description</span>') + '</div>' +
         '<div class="act-row2">' +
         '<div class="act-loc-txt">' +
-        (act.location ? '<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(act.location) : '<span style="opacity:0.4">No location</span>') +
+        (act.location ? '<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(act.location) : '<span style="opacity:0.4">No location</span>') +
         '</div>' +
         '<div class="act-pill-row">' +
         (ord > 0 ? '<span class="pill-hrs">' + ord + 'h</span>' : '') +
@@ -32034,7 +32056,7 @@
           var modalLocText = ov.querySelector('.task-modal-header div[style*="font-size:13px"]');
           if (modalLocText) {
             modalLocText.innerHTML = act.location
-              ? `<svg width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}`
+              ? `<svg class="loc-pin" width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}`
               : '<span style="opacity:0.4">No location</span>';
           }
         }
@@ -32742,7 +32764,7 @@
           <div style="display:flex;align-items:center;gap:8px;padding:2px 0 6px;border-bottom:1px solid var(--border)">
             <div class="task-num" style="flex-shrink:0">${di + 1}</div>
             <div style="flex:1;min-width:0;font-size:13px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-              ${act.location ? `<svg width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}` : '<span style="opacity:0.4">No location</span>'}
+              ${act.location ? `<svg class="loc-pin" width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}` : '<span style="opacity:0.4">No location</span>'}
             </div>
             <div class="act-pill-row" style="flex-shrink:0">
               ${ordinary > 0 ? `<span class="pill-hrs">${ordinary}h</span>` : ''}
@@ -32981,7 +33003,7 @@
       let metaHtmlM = '';
       if (note.location || note.date || bellSvgM) {
         metaHtmlM = '<div class="note-row-meta" style="padding:0 16px 0">';
-        if (note.location) metaHtmlM += `<div class="note-meta-item"><svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(note.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
+        if (note.location) metaHtmlM += `<div class="note-meta-item"><svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(note.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
         if (note.date) metaHtmlM += `<div class="note-meta-item"><svg class="note-meta-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${formatDateShort(note.date)}</span></div>`;
         if (bellSvgM) metaHtmlM += bellSvgM;
         metaHtmlM += '</div>';
@@ -33074,7 +33096,7 @@
             <div class="act-desc-txt" data-row-desc="${act.id}">${esc(act.description) || '<span style="opacity:0.4;font-weight:400;font-style:italic">No description</span>'}</div>
             <div class="act-row2">
               <div class="act-loc-txt" data-row-loc="${act.id}">
-                ${act.location ? `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}` : '<span style="opacity:0.4">No location</span>'}
+                ${act.location ? `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(act.location)}` : '<span style="opacity:0.4">No location</span>'}
               </div>
               <div class="act-pill-row">
                 ${ordinary > 0 ? `<span data-row-hrs="${act.id}" class="pill-hrs">${ordinary}h</span>` : `<span data-row-hrs="${act.id}" class="pill-hrs" style="display:none"></span>`}
@@ -33353,7 +33375,7 @@
       if (field === 'location') {
         const locEl = document.querySelector(`[data-row-loc="${actId}"]`);
         if (locEl) locEl.innerHTML = val
-          ? `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(val)}`
+          ? `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(val)}`
           : '<span style="opacity:0.4">No location</span>';
       }
 
@@ -33982,7 +34004,7 @@
             <div class="note-confirm-preview-label">Note preview</div>
             <div class="note-confirm-preview-title">${esc(desc)}</div>
             <div class="note-confirm-preview-meta">
-              ${loc ? '<svg width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + ' <span style="color:var(--text-secondary)">·</span> ' : ''}
+              ${loc ? '<svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + ' <span style="color:var(--text-secondary)">·</span> ' : ''}
               ${calIcon} ${dateLabel}
             </div>
             ${hasNotes}
@@ -34184,7 +34206,7 @@
             <div class="task-picker-preview-label">Task Preview</div>
             <div class="task-picker-preview-title">${esc(desc)}</div>
             <div class="task-picker-preview-meta">
-              ${loc ? '<svg width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) : ''}
+              ${loc ? '<svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) : ''}
               ${notePreview}
             </div>
           </div>
@@ -34530,7 +34552,7 @@
             <div class="remind-sub">You'll get a notification at the chosen time.</div>
             <div class="remind-preview">
               ${esc(desc)}
-              ${loc ? '<div class="remind-preview-meta"><svg width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + '</div>' : ''}
+              ${loc ? '<div class="remind-preview-meta"><svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + '</div>' : ''}
             </div>
             <div class="remind-presets">
               <button class="remind-preset" onclick="setReminderPreset('1h')">In 1 hour</button>
@@ -34610,7 +34632,7 @@
             ${existingHtml}
             <div class="remind-preview">
               ${esc(desc)}
-              ${loc ? '<div class="remind-preview-meta"><svg width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + '</div>' : ''}
+              ${loc ? '<div class="remind-preview-meta"><svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" style="color:#94a3b8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(loc) + '</div>' : ''}
             </div>
             <div class="remind-presets">
               <button class="remind-preset" onclick="setReminderPreset('1h')">In 1 hour</button>
@@ -36627,7 +36649,7 @@
           var metaHtml = '';
           if (n.location) {
             var locText = (n.location || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
-            metaHtml += '<div class="note-meta-item"><svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(locText) + '</span></div>';
+            metaHtml += '<div class="note-meta-item"><svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>' + esc(locText) + '</span></div>';
           }
           if (dateStr) {
             metaHtml += '<div class="note-meta-item"><svg class="note-meta-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>' + dateStr + '</span></div>';
@@ -37300,7 +37322,7 @@
 
         let metaHtml = '<div class="note-row-meta">';
         if (note.location) {
-          metaHtml += `<div class="note-meta-item"><svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(note.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
+          metaHtml += `<div class="note-meta-item"><svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(note.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
         }
         if (note.date) {
           metaHtml += `<div class="note-meta-item"><svg class="note-meta-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${formatDateShort(note.date)}</span></div>`;
@@ -37582,7 +37604,7 @@
             const loc = n.location ? n.location.replace(/\s*\([^)]+\)\s*$/, '').trim() : '';
             const dt = n.date ? formatDateShort(n.date) : '';
             const metaBits = [];
-            if (loc) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
+            if (loc) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
             if (dt) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${dt}</span>`);
             const isSel = state.selectionMode && state.selectedNotes.has(n.id);
             return `<div style="background:var(--bg-card);border:1px solid ${isSel ? 'var(--accent)' : 'var(--border)'};${isSel ? 'box-shadow:inset 0 0 0 3px rgba(var(--accent-rgb),0.22);' : ''}border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;"
@@ -37611,7 +37633,7 @@
             const loc = n.location ? n.location.replace(/\s*\([^)]+\)\s*$/, '').trim() : '';
             const dt = n.date ? formatDateShort(n.date) : '';
             const metaBits = [];
-            if (loc) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
+            if (loc) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
             if (dt) metaBits.push(`<span style="display:inline-flex;align-items:center;gap:3px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${dt}</span>`);
             const isSel = state.selectionMode && state.selectedNotes.has(n.id);
             return `<div style="background:var(--bg-card);border:1px solid ${isSel ? 'var(--accent)' : 'var(--border)'};${isSel ? 'box-shadow:inset 0 0 0 3px rgba(var(--accent-rgb),0.22);' : ''}border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;"
@@ -40060,7 +40082,7 @@
         if (titleEl) titleEl.textContent = note.description?.slice(0, 50) || 'Edit Note';
         if (subEl) {
           const loc = note.location?.trim();
-          subEl.innerHTML = loc ? `<svg width="11" height="11" viewBox="0 0 24 24" style="color:rgba(255,255,255,0.6);display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}` : '';
+          subEl.innerHTML = loc ? `<svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" style="color:rgba(255,255,255,0.6);display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}` : '';
           subEl.style.display = loc ? 'block' : 'none';
         }
       }
@@ -41268,7 +41290,7 @@
       const isBinned = note.deleted;
 
       const metaParts = [];
-      if (loc) metaParts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
+      if (loc) metaParts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}</span>`);
       if (dt) metaParts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${dt}</span>`);
       if (isArchived && note.archivedAt) metaParts.push(`<span>Archived ${formatTimeAgo(note.archivedAt)}</span>`);
       if (isBinned && note.deletedAt) metaParts.push(`<span>Deleted ${formatTimeAgo(note.deletedAt)}</span>`);
@@ -44726,7 +44748,7 @@
           <div class="tpl-body">
             <div class="tpl-name">${esc(t.name || t.description || 'Untitled')}</div>
             <div class="tpl-meta">
-              ${t.location ? `<span class="act-loc-txt"><svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(t.location)}</span>` : '<span class="act-loc-txt" style="opacity:0.4">No location</span>'}
+              ${t.location ? `<span class="act-loc-txt"><svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(t.location)}</span>` : '<span class="act-loc-txt" style="opacity:0.4">No location</span>'}
             </div>
           </div>
           ${parseFloat(t.ordinary) > 0 ? `<span class="tpl-hrs">${esc(String(t.ordinary))}h</span>` : ''}
@@ -44828,7 +44850,7 @@
               <div class="act-desc-txt">${esc(t.name || t.description) || `<span style="opacity:0.4;font-weight:400;font-style:italic">${isNew ? 'New template' : 'Untitled template'}</span>`}</div>
               <div class="act-row2">
                 <div class="act-loc-txt">${t.location
-            ? `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(t.location)}`
+            ? `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(t.location)}`
             : '<span style="opacity:0.55;font-style:italic">Location set per task</span>'}</div>
                 <div class="act-pill-row">
                   ${ord > 0 ? `<span class="pill-hrs">${ord}h</span>` : ''}
@@ -44934,7 +44956,7 @@
         if (!nd) return '';
         let m = '';
         if (nd.location) {
-          m += `<div class="note-meta-item"><svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(nd.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
+          m += `<div class="note-meta-item"><svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(nd.location.replace(/\s*\([^)]+\)\s*$/, '').trim())}</span></div>`;
         }
         if (nd.date) {
           m += `<div class="note-meta-item"><svg class="note-meta-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${formatDateShort(nd.date)}</span></div>`;
@@ -45173,7 +45195,7 @@
       const notes = (a.notes || '').trim();
       const loc = (a.location || '').trim();
       if (!codesArr.length && !ord && !ot && !desc && !loc && !notes) return '';
-      const locSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const locSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
       const noteSvg = `<svg width="15" height="15" viewBox="0 0 13 13" fill="none"><path d="M2 10.5L3.5 9H11V1H2v9.5z" stroke="#BBBBB8" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 4.5h5M4 6.5h3" stroke="#BBBBB8" stroke-width="1.3" stroke-linecap="round"/></svg>`;
       const notesBody = notes
         ? (notes.trim().startsWith('<') ? sanitizeHtml(notes) : esc(notes).replace(/\n/g, '<br>'))
@@ -45361,7 +45383,7 @@
       const priority = note.priority || 'medium';
 
       const metaItems = [];
-      if (loc) metaItems.push(`<div class="note-meta-item"><svg class="note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(loc)}</span></div>`);
+      if (loc) metaItems.push(`<div class="note-meta-item"><svg class="loc-pin note-meta-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(loc)}</span></div>`);
       if (noteDate) metaItems.push(`<div class="note-meta-item"><svg class="note-meta-icon" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${esc(noteDate)}</span></div>`);
 
       const priDots = ['low', 'medium', 'high'].map(p =>
@@ -45501,7 +45523,7 @@
         : (lDay.dayLabel || `Day ${dayIdx + 1}`);
       const maxLen = Math.max(lActs.length, rActs.length);
       const chevron = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
-      const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
       let rowsHtml = '';
       if (maxLen === 0) {
         rowsHtml = '<p class="c-ddf-empty">No entries for this day.</p>';
@@ -45954,7 +45976,7 @@
 
       let versionsHtml = '';
 
-      const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
       const arrowSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
       // ── Timesheet: expandable day rows using actual localData/remoteData ──
       if (c.section === 'Timesheet' && c.localData?.days && c.remoteData?.days) {
@@ -46183,7 +46205,7 @@
           <div class="act-input" style="min-height:1.6em">${val ? esc(val) : '<span style="color:var(--text-muted)">—</span>'}</div>
         </div>`;
       };
-      const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
       const dateLabel = co.date ? (() => { try { return new Date(co.date + 'T00:00:00').toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return co.date; } })() : '';
       const fault = co.fault || '';
       const site = co.site || '';
@@ -46910,7 +46932,7 @@
           const mapsUrl = (coords && coords.lat && coords.lon)
             ? 'https://www.google.com/maps?q=' + coords.lat + ',' + coords.lon
             : 'https://www.google.com/maps/search/' + encodeURIComponent(locStr);
-          return '<div class="snap-row-footer-loc"><a href="' + mapsUrl + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:4px;color:inherit;text-decoration:none;" onclick="event.stopPropagation();"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(locStr) + '</a></div>';
+          return '<div class="snap-row-footer-loc"><a href="' + mapsUrl + '" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:4px;color:inherit;text-decoration:none;" onclick="event.stopPropagation();"><svg class="loc-pin" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ' + esc(locStr) + '</a></div>';
         })() : ''}
         ${deviceName ? '<div class="snap-row-footer-device"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> ' + esc(deviceName) + '</div>' : ''}
       </div>` : '';
@@ -50071,7 +50093,7 @@
         var sortedDates = Object.keys(byDate).sort();
 
         var globalIdx = 0;
-        var pinSvg = '<svg width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+        var pinSvg = '<svg class="loc-pin" width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>';
 
         sortedDates.forEach(function (dateStr) {
           var d = strToDate(dateStr);
@@ -50139,7 +50161,7 @@
           '<div class="flex-1 min-w-0 act-meta">' +
           '<div class="act-desc-txt">' + (selCo.fault ? esc(selCo.fault) : '<span style="opacity:0.4;font-weight:400;font-style:italic">No description</span>') + '</div>' +
           '<div class="act-row2"><div class="act-loc-txt">' +
-          (selCo.site ? '<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(selCo.site) : '<span style="opacity:0.4">No location</span>') +
+          (selCo.site ? '<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' + esc(selCo.site) : '<span style="opacity:0.4">No location</span>') +
           '</div>' +
           (selCo.ticket ? '<div class="act-pill-row"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">' + esc(selCo.ticket) + '</span></div>' : '') +
           '</div></div></div>';
@@ -50876,7 +50898,7 @@
       const notes = isNew ? '' : (co.notes || '');
       const date = isNew ? dateToStr(new Date()) : (co.date || '');
       const notesOpen = state.calloutsNotesOpen && isExpanded;
-      const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
       // No timeline connectors — use co-card class to suppress ::before/::after
       const isSel = state.coSelectionMode && state.selectedCallouts.has(id);
@@ -51172,7 +51194,7 @@
         }
         if (field === 'site') {
           const l = card.querySelector('.act-loc-txt');
-          const pinSvg = `<svg width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+          const pinSvg = `<svg class="loc-pin" width="13" height="13" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:2px;flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
           if (l) l.innerHTML = value ? `${pinSvg}${esc(value)}` : '<span style="opacity:0.4">No site</span>';
 
           const mapBtn = card.querySelector('.act-map-btn');
@@ -51767,7 +51789,7 @@
     }
 
     function _renderCoModalHtml(co, idx) {
-      const pinSvg = `<svg width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+      const pinSvg = `<svg class="loc-pin" width="12" height="12" viewBox="0 0 24 24" style="color:var(--text-muted);display:inline-block;vertical-align:-2px;margin-right:3px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
       const fault = co.fault || '';
       const isDraft = !!co._draft;
       const actionsHtml = isDraft
@@ -52193,7 +52215,7 @@
             <button type="button"
               onclick="_coSiteCallback=(name)=>{document.getElementById('pt-site').value=name;}; openLocationModal();"
               style="flex-shrink:0;height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+              <svg class="loc-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
                 style="display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--text-muted)">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>Site
@@ -59020,7 +59042,7 @@ QUESTION: ${query}`;
       if (titleEl) titleEl.textContent = act?.description || 'Edit Note';
       if (subEl) {
         const loc = act?.location?.trim();
-        subEl.innerHTML = loc ? `<svg width="11" height="11" viewBox="0 0 24 24" style="color:rgba(255,255,255,0.6);display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}` : '';
+        subEl.innerHTML = loc ? `<svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" style="color:rgba(255,255,255,0.6);display:inline-block;vertical-align:-1px;margin-right:3px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(loc)}` : '';
         subEl.style.display = loc ? 'block' : 'none';
       }
       document.getElementById('note-fs-modal').classList.remove('hidden');
@@ -60067,7 +60089,7 @@ The state block is invisible to the user.`;
             <div class="ai-source-desc">${s.description || 'No description'}</div>
             <div class="ai-card-meta-row">
               <div class="ai-card-meta-item">
-                <svg width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> 
+                <svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> 
                 <span>${s.location || 'Unknown'}</span>
               </div>
               <span class="ai-card-meta-sep">|</span>
@@ -60111,7 +60133,7 @@ The state block is invisible to the user.`;
               <div class="ai-card-meta-row">
                 ${n.location ? `
                 <div class="ai-card-meta-item">
-                  <svg width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> 
+                  <svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> 
                   <span>${n.location}</span>
                 </div>` : ''}
                 ${n.location ? `<span class="ai-card-meta-sep">|</span>` : ''}
@@ -60139,7 +60161,7 @@ The state block is invisible to the user.`;
           return `<div class="ai-source-card" data-date="${e.date}" data-act-id="${e.actId || ''}" onclick="goToFaultDay(this.getAttribute('data-date'), this.getAttribute('data-act-id'))">
               <div class="ai-source-desc" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${catBadge}<span>${e.description || '(no description)'}</span></div>
               <div class="ai-card-meta-row">
-                ${e.location ? `<div class="ai-card-meta-item"><svg width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${e.location}</span></div><span class="ai-card-meta-sep">|</span>` : ''}
+                ${e.location ? `<div class="ai-card-meta-item"><svg class="loc-pin" width="11" height="11" viewBox="0 0 24 24" style="display:inline-block;vertical-align:-1px;margin-right:2px;" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>${e.location}</span></div><span class="ai-card-meta-sep">|</span>` : ''}
                 <div class="ai-card-meta-item"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-1px;margin-right:2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>${formatDateShort(e.date)}</span></div>
                 ${hrs ? `<span class="ai-card-meta-sep">|</span><div class="ai-card-meta-item" style="font-weight:600;">${hrs}</div>` : ''}
               </div>
@@ -60345,7 +60367,7 @@ The state block is invisible to the user.`;
             <button type="button"
               onclick="_coSiteCallback=(name)=>{document.getElementById('vc-loc').value=name;}; openLocationModal();"
               style="flex-shrink:0;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+              <svg class="loc-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
                 style="display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--text-muted)">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>Site
@@ -60410,7 +60432,7 @@ The state block is invisible to the user.`;
             <button type="button"
               onclick="_coSiteCallback=(name)=>{document.getElementById('nvc-loc').value=name;};openLocationModal();"
               style="flex-shrink:0;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-primary);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+              <svg class="loc-pin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
                 style="display:inline-block;vertical-align:-2px;margin-right:4px;color:var(--text-muted)">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>Site
