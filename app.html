@@ -11317,6 +11317,119 @@
       overscroll-behavior: contain;
     }
 
+    /* Table bar (touch / narrow screens): + Row | Row  Column  Cell  Table */
+    #tt-tbar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 10024;
+      flex-direction: column;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(var(--shadow-rgb), 0.12);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #tt-tbar-sheet,
+    #tt-tbar-row {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    #tt-tbar-sheet {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      max-height: 40vh;
+      overflow-y: auto;
+    }
+
+    #tt-tbar-sheet.open {
+      display: flex;
+    }
+
+    #tt-tbar-sheet button {
+      flex: 1 1 30%;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+      border-radius: 11px;
+      padding: 12px 6px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #tt-tbar-sheet button.tt-tbar-on {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #tt-tbar-sheet button.tt-tbar-danger {
+      background: var(--btn-danger-bg);
+      color: var(--btn-danger-color);
+      border-color: var(--btn-danger-border);
+    }
+
+    #tt-tbar-sheet .tt-tbar-swatches {
+      flex: 1 1 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    #tt-tbar-sheet .tt-tbar-swatches button {
+      flex: 0 0 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    #tt-tbar-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 8px;
+    }
+
+    #tt-tbar-row button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 10px;
+      padding: 11px 0;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #tt-tbar-row button.tt-tbar-plus {
+      flex: 1.25;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #tt-tbar-row button.tt-tbar-on {
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+    }
+
+    #tt-tbar-row span {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
     /* whole-block selection (table + the lines around it) */
     #tt-block-hl {
       position: absolute;
@@ -24344,7 +24457,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.51';
+    const VERSION = '6.9.52';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -56169,7 +56282,7 @@ QUESTION: ${query}`;
           const sel = _tiptapEditor ? _tiptapEditor.state.selection : null;
           const hasTiptap = sel && !sel.empty;
           const isNodeSel = sel && sel.node != null;
-          if ((hasNative || hasTiptap) && !aiOpen && !isNodeSel) {
+          if ((hasNative || hasTiptap) && !aiOpen && !isNodeSel && !(sel && sel.$anchorCell && _ttUseTableBar())) {
             bar.style.bottom = (_ttKbH || 0) + 'px';
             bar.style.display = 'flex';
           } else if (!hasNative && !hasTiptap) {
@@ -56804,7 +56917,9 @@ QUESTION: ${query}`;
       const ed = document.getElementById('note-fs-editor');
       if (!ed) return;
       const bar = document.getElementById('tt-sel-bar');
-      const barH = includeSelectionBar && bar ? bar.offsetHeight : 0;
+      const tbar = document.getElementById('tt-tbar');
+      const barH = (includeSelectionBar && bar ? bar.offsetHeight : 0)
+        || (tbar && tbar.style.display === 'flex' ? tbar.offsetHeight : 0);
       ed.style.paddingBottom = (_ttKbH + barH + (barH ? 12 : 0)) + 'px';
     }
     function _ttKeepSelectionAboveBar(editor) {
@@ -56832,7 +56947,10 @@ QUESTION: ${query}`;
       // Keep selection bar above keyboard
       const bar = document.getElementById('tt-sel-bar');
       if (bar) bar.style.bottom = _ttKbH + 'px';
+      const tbar = document.getElementById('tt-tbar');
+      if (tbar) tbar.style.bottom = _ttKbH + 'px';
       _ttSetEditorBottomInset(_ttIsSelBarVisible());
+      requestAnimationFrame(_ttKeepCellAboveTbar);
       if (_ttIsSelBarVisible() && _tiptapEditor) requestAnimationFrame(() => _ttKeepSelectionAboveBar(_tiptapEditor));
     }
     if (window.visualViewport) {
@@ -57115,7 +57233,7 @@ QUESTION: ${query}`;
       // Show/hide table context bar + floating cell trigger
       const tableBar = document.getElementById('note-fs-tt-table-bar');
       if (editor.isActive('table')) {
-        if (tableBar) tableBar.style.display = 'flex';
+        if (tableBar) tableBar.style.display = _ttUseTableBar() ? 'none' : 'flex';
         // (The colour palette is in the layout flow since v6.9.43, so the table bar overlay just sits under it.)
         // Mark TH button active when cursor is in a header row
         const thrBtn = document.getElementById('tcp-thr-btn');
@@ -57125,7 +57243,7 @@ QUESTION: ${query}`;
         document.getElementById('tt-valign-middle')?.classList.toggle('tt-active', vAlign === 'middle');
         document.getElementById('tt-valign-bottom')?.classList.toggle('tt-active', vAlign === 'bottom');
         _ttUpdateCellTrigger(editor);
-        _ttRevealCaretBelowTableBar(editor, tableBar);
+        if (!_ttUseTableBar()) _ttRevealCaretBelowTableBar(editor, tableBar);
       } else {
         const cellTrigger = document.getElementById('tt-cell-trigger');
         const cellPopup = document.getElementById('tt-cell-popup');
@@ -57133,6 +57251,7 @@ QUESTION: ${query}`;
         if (cellTrigger) cellTrigger.style.display = 'none';
         if (cellPopup) cellPopup.style.display = 'none';
       }
+      _ttUpdateTableBar(editor);
       // Show/hide link bubble
       _ttUpdateLinkBubble(editor);
     }
@@ -57194,7 +57313,7 @@ QUESTION: ${query}`;
         cellTrigger.style.top = (coords.top - 28) + 'px';
         cellTrigger.style.left = coords.left + 'px';
       }
-      cellTrigger.style.display = 'flex';
+      cellTrigger.style.display = _ttUseTableBar() ? 'none' : 'flex';
       window._ttSavedCellFrom = editor.view.state.selection.from;
       window._ttSavedCellSelCnt = (() => {
         const sel = editor.view.state.selection;
@@ -57206,6 +57325,128 @@ QUESTION: ${query}`;
       if (cellPopup && cellPopup.style.display === 'block') {
         _ttPositionCellPopup();
       }
+    }
+
+    // ── Table bar (touch / narrow screens) ──
+    // Replaces the top table toolbar and the ⋮ cell menu where they don't fit:
+    // "+ Row" in one tap, everything else in a short sheet per group. Mouse
+    // desktops keep the toolbar and ⋮ menu.
+    let _ttTbarTab = null;   // 'row' | 'col' | 'cell' | 'table' | null
+
+    function _ttUseTableBar() {
+      return !_isDesktop() || window.matchMedia('(pointer: coarse)').matches;
+    }
+
+    function _ttTbarButtons(tab) {
+      if (tab === 'row') return [['Add above', 'row-before'], ['Add below', 'row-after'], ['Header on/off', 'thr'], ['Delete row', 'row-del', 'danger']];
+      if (tab === 'col') return [['Add left', 'col-before'], ['Add right', 'col-after'], ['Narrower', 'col-narrow'], ['Wider', 'col-wide'], ['Delete column', 'col-del', 'danger']];
+      if (tab === 'table') return [['Select', 'table-select'], ['Fit to content', 'fit-content'], ['Reset style', 'reset-style'], ['Line above', 'insert-p-before'], ['Line below', 'insert-p-after'], ['Delete table', 'table-del', 'danger']];
+      const vAlign = _ttGetActiveCellAttr(_tiptapEditor, 'verticalAlign') || 'top';
+      const list = [['Top', 'valign-top'], ['Middle', 'valign-middle'], ['Bottom', 'valign-bottom']]
+        .map(b => b[1] === 'valign-' + vAlign ? [b[0], b[1], 'on'] : b);
+      const count = window._ttSavedCellSelCnt || 0;
+      if (count >= 2) list.push(['Merge ' + count + ' cells', 'merge-sel']);
+      else list.push(['Merge right', 'merge-right'], ['Merge down', 'merge-down']);
+      if (window._ttCellSelectAnchor != null) list.push(['Extend to here', 'sel-extend'], ['Cancel selection', 'sel-clear']);
+      else list.push(['Select cells', 'sel-start']);
+      list.push(['Split cell', 'split']);
+      return list;
+    }
+
+    function _ttRenderTbarSheet() {
+      const sheet = document.getElementById('tt-tbar-sheet');
+      if (!sheet) return;
+      document.querySelectorAll('#tt-tbar-row [data-tab]').forEach(b => b.classList.toggle('tt-tbar-on', b.dataset.tab === _ttTbarTab));
+      sheet.classList.toggle('open', !!_ttTbarTab);
+      if (!_ttTbarTab) { sheet.innerHTML = ''; return; }
+      let html = _ttTbarButtons(_ttTbarTab).map(b =>
+        '<button type="button" class="' + (b[2] ? 'tt-tbar-' + b[2] : '') + '" onclick="_ttTbarDo(\'' + b[1] + '\')">' + b[0] + '</button>').join('');
+      if (_ttTbarTab === 'cell') {
+        html += '<div class="tt-tbar-swatches">' + ['', '#ffffff', '#dbeafe', '#dcfce7', '#fef9c3', '#fee2e2', '#ede9fe', '#f1f5f9'].map(c =>
+          '<button type="button" title="' + (c ? 'Cell colour' : 'No colour') + '" style="background:' + (c || 'var(--bg-page)') + '" onclick="_ttTbarDo(\'bg:' + c + '\')">' + (c ? '' : '✕') + '</button>').join('') + '</div>';
+      }
+      sheet.innerHTML = html;
+    }
+
+    // the bar covers the bottom of the note — keep the cell being edited above it
+    function _ttKeepCellAboveTbar() {
+      const bar = document.getElementById('tt-tbar');
+      const ed = document.getElementById('note-fs-editor');
+      if (!bar || !ed || !_tiptapEditor || bar.style.display !== 'flex') return;
+      try {
+        const coords = _tiptapEditor.view.coordsAtPos(_tiptapEditor.state.selection.head);
+        const overflow = coords.bottom - (bar.getBoundingClientRect().top - 12);
+        if (overflow > 0) ed.scrollTop += overflow + 18;
+      } catch (e) { }
+    }
+
+    function _ttUpdateTableBar(editor) {
+      const bar = document.getElementById('tt-tbar');
+      if (!bar || !editor) return;
+      const sel = editor.state.selection;
+      const textSel = !sel.empty && !sel.$anchorCell;   // text selected → the selection bar takes over
+      const aiPanel = document.getElementById('tt-ai-preview');
+      const aiOpen = !!(aiPanel && aiPanel.style.display !== 'none' && aiPanel.style.display);
+      const show = _ttUseTableBar() && editor.isActive('table') && !textSel && !_ttBlockSel && !aiOpen;
+      const was = bar.style.display === 'flex';
+      if (!show) {
+        if (!was) return;
+        bar.style.display = 'none';
+        _ttTbarTab = null;
+        _ttRenderTbarSheet();
+        _ttSetEditorBottomInset(_ttIsSelBarVisible());
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.style.bottom = (_ttKbH || 0) + 'px';
+      if (_ttTbarTab) _ttRenderTbarSheet();
+      _ttSetEditorBottomInset(false);
+      if (!was) requestAnimationFrame(_ttKeepCellAboveTbar);
+    }
+
+    function _ttTbarTabToggle(tab) {
+      _ttTbarTab = _ttTbarTab === tab ? null : tab;
+      _ttRenderTbarSheet();
+      _ttSetEditorBottomInset(false);
+      requestAnimationFrame(_ttKeepCellAboveTbar);
+    }
+
+    // after "+ Row", put the cursor in the new row, same column, ready to type
+    function _ttCursorToRowBelow(editor) {
+      const $head = editor.state.selection.$head;
+      for (let d = $head.depth; d > 2; d--) {
+        const role = $head.node(d).type.spec.tableRole;
+        if (role !== 'cell' && role !== 'header_cell') continue;
+        const table = $head.node(d - 2);
+        const rowIndex = $head.index(d - 2);
+        const colIndex = $head.index(d - 1);
+        if (rowIndex + 1 >= table.childCount) return;
+        let pos = $head.start(d - 2);
+        for (let i = 0; i <= rowIndex; i++) pos += table.child(i).nodeSize;
+        const row = table.child(rowIndex + 1);
+        pos += 1;
+        for (let i = 0; i < Math.min(colIndex, row.childCount - 1); i++) pos += row.child(i).nodeSize;
+        editor.chain().focus().setTextSelection(pos + 2).run();
+        return;
+      }
+    }
+
+    function _ttTbarDo(action) {
+      const e = _tiptapEditor;
+      if (!e) return;
+      if (action === 'add-row') {
+        _ttTbarTab = null;
+        _ttCellAct('row-after');
+        _ttCursorToRowBelow(e);
+        _ttRenderTbarSheet();
+        requestAnimationFrame(_ttKeepCellAboveTbar);
+        return;
+      }
+      // keep the sheet open for things you tend to repeat or try out
+      if (!/^(col-narrow|col-wide|valign-|bg:|sel-)/.test(action)) _ttTbarTab = null;
+      _ttCellAct(action);
+      _ttRenderTbarSheet();
+      _ttSetEditorBottomInset(_ttIsSelBarVisible());
     }
 
     function _ttTableAt($head) {
@@ -57290,6 +57531,7 @@ QUESTION: ${query}`;
       hl.style.height = ((bottom - top) / scale + 8) + 'px';
       bar.style.display = 'flex';
       _ttUpdateCellTrigger(_tiptapEditor);
+      _ttUpdateTableBar(_tiptapEditor);
       document.getElementById('tt-bb-up').disabled = _ttBlockSel.from === 0;
       document.getElementById('tt-bb-down').disabled = _ttBlockSel.to >= _ttBlockParent().childCount - 1;
     }
@@ -57300,6 +57542,13 @@ QUESTION: ${query}`;
       if (hl) hl.remove();
       const bar = document.getElementById('tt-block-bar');
       if (bar) bar.style.display = 'none';
+    }
+
+    function _ttHideTableBar() {
+      _ttTbarTab = null;
+      const bar = document.getElementById('tt-tbar');
+      if (bar) bar.style.display = 'none';
+      _ttRenderTbarSheet();
     }
 
     function _ttCopyRange(from, to) {
@@ -57549,6 +57798,9 @@ QUESTION: ${query}`;
           .then(ok => { if (ok) e.chain().focus().command(({ tr }) => { tr.delete(t.from, t.to); return true; }).run(); });
       }
       else if (action === 'table-select') { _ttStartBlockSel(_resolvedHead()); }
+      else if (action === 'col-narrow') { _ttAdjustColWidth(e, -20); }
+      else if (action === 'col-wide') { _ttAdjustColWidth(e, 20); }
+      else if (action.indexOf('bg:') === 0) { e.chain().focus().setCellAttribute('background', action.slice(3) || null).run(); }
       else if (action === 'thr') { _ttToggleRowHeader(e, _resolvedHead()); }
       else if (action === 'valign-top') { _ttSetCellVAlign(e, 'top', _resolvedHead()); }
       else if (action === 'valign-middle') { _ttSetCellVAlign(e, 'middle', _resolvedHead()); }
@@ -57691,6 +57943,7 @@ QUESTION: ${query}`;
         const m = document.getElementById(id);
         if (m && m.classList.contains('tt-open')) m.classList.remove('tt-open');
       });
+      if (_ttTbarTab) { _ttTbarTab = null; _ttRenderTbarSheet(); _ttSetEditorBottomInset(false); }
     }
     document.addEventListener('keydown', (ev) => {
       if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph'].indexOf(ev.key) !== -1) return;
@@ -57790,7 +58043,7 @@ QUESTION: ${query}`;
       const isNodeSel = sel.node != null; // image or other node selection — not text
       const aiPanel = document.getElementById('tt-ai-preview');
       const aiOpen = aiPanel && aiPanel.style.display !== 'none';
-      const show = !empty && !isNodeSel && !aiOpen;
+      const show = !empty && !isNodeSel && !aiOpen && !(sel.$anchorCell && _ttUseTableBar());
       if (show) {
         // Snapshot selection now — before any blur event can clear it
         _ttAiSavedSel = { from, to, empty };
@@ -57804,6 +58057,7 @@ QUESTION: ${query}`;
         bar.style.display = 'none';
         _ttSetEditorBottomInset(false);
       }
+      _ttUpdateTableBar(editor);
     }
 
     // Progressive selection: word → list item → list → document
@@ -59337,6 +59591,7 @@ QUESTION: ${query}`;
 
     async function closeNoteFullscreen() {
       _ttEndBlockSel();
+      _ttHideTableBar();
       // Persist scroll + cursor so the next open restores position
       if (_tiptapEditor) {
         try {
@@ -61414,6 +61669,18 @@ The state block is invisible to the user.`;
       </div><!-- end tt-toolbar-wrap -->
       <!-- TipTap editor area -->
       <div id="note-fs-editor"></div>
+      <!-- Table bar (touch / narrow screens) -->
+      <div id="tt-tbar" onmousedown="event.preventDefault()">
+        <div id="tt-tbar-sheet"></div>
+        <div id="tt-tbar-row">
+          <button type="button" class="tt-tbar-plus" onclick="_ttTbarDo('add-row')">+ Row</button>
+          <span></span>
+          <button type="button" data-tab="row" onclick="_ttTbarTabToggle('row')">Row</button>
+          <button type="button" data-tab="col" onclick="_ttTbarTabToggle('col')">Column</button>
+          <button type="button" data-tab="cell" onclick="_ttTbarTabToggle('cell')">Cell</button>
+          <button type="button" data-tab="table" onclick="_ttTbarTabToggle('table')">Table</button>
+        </div>
+      </div>
       <!-- Block selection bar: table plus the lines around it -->
       <div id="tt-block-bar" onmousedown="event.preventDefault()">
         <button id="tt-bb-up" onclick="_ttGrowBlockSel(-1)">▲ Line above</button>
