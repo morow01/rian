@@ -9908,6 +9908,11 @@
       display: flex;
     }
 
+    /* a height-capped menu scrolls rather than squashing its rows */
+    .tt-list-menu > * {
+      flex-shrink: 0;
+    }
+
     .tt-list-item {
       display: flex;
       align-items: center;
@@ -10869,14 +10874,15 @@
     }
 
     /* ProseMirror gap cursor: the spot beside a table / rule / image where there is no
-       text line yet. Drawn as an ordinary upright caret on its own line, so it looks the
-       same before and after you start typing. The `.ProseMirror` prefix is needed to beat
+       text line yet. Drawn as an ordinary upright caret in the space that is already there.
+       It must stay OUT of the layout (absolute, zero height) — giving it a line of its own
+       made everything below jump on click. The `.ProseMirror` prefix is needed to beat
        TipTap's injected default (a short horizontal dash). */
     .ProseMirror .ProseMirror-gapcursor {
       display: none;
       pointer-events: none;
-      position: relative;
-      height: 1.6em;
+      position: absolute;
+      height: 0;
       margin: 0;
     }
 
@@ -10884,7 +10890,7 @@
       content: "";
       display: block;
       position: absolute;
-      top: 0.2em;
+      top: 2px;
       left: 0;
       width: 1px;
       height: 1.2em;
@@ -24485,7 +24491,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.56';
+    const VERSION = '6.9.58';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -39143,13 +39149,7 @@
           e.stopPropagation();
           var wasOpen = menu.classList.contains('tt-open');
           closeMenus();
-          if (!wasOpen) {
-            var r = btn.getBoundingClientRect();
-            menu.style.position = 'fixed';
-            menu.style.top = (r.bottom + 4) + 'px';
-            menu.style.left = r.left + 'px';
-            menu.classList.add('tt-open');
-          }
+          if (!wasOpen) _ttPlaceDrop(menu, btn.getBoundingClientRect());
         };
       }
       toggleMenu('dj-tt-style-btn', 'dj-tt-style-menu');
@@ -56631,13 +56631,7 @@ QUESTION: ${query}`;
           const wasOpen = menu.classList.contains('tt-open');
           // Close all toolbar dropdowns first
           _closeToolbarDrops();
-          if (!wasOpen) {
-            const r = btn.getBoundingClientRect();
-            menu.style.position = 'fixed';
-            menu.style.top = (r.bottom + 4) + 'px';
-            menu.style.left = r.left + 'px';
-            menu.classList.add('tt-open');
-          }
+          if (!wasOpen) _ttPlaceDrop(menu, btn.getBoundingClientRect());
         });
       };
       _openToolbarDrop('tt-hdg-btn', 'tt-hdg-menu');
@@ -57542,6 +57536,21 @@ QUESTION: ${query}`;
       _ttCellAct(action);
       _ttRenderTbarSheet();
       _ttSetEditorBottomInset(_ttIsSelBarVisible());
+    }
+
+    // Open a toolbar dropdown under its button, pulled back inside the screen when the
+    // button sits near an edge, and scrolling inside if it would run off the bottom.
+    function _ttPlaceDrop(menu, btnRect) {
+      const vw = document.documentElement.clientWidth;
+      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      const top = btnRect.bottom + 4;
+      menu.style.position = 'fixed';
+      menu.style.top = top + 'px';
+      menu.style.left = '0px';           // measure at its natural width first
+      menu.style.maxHeight = Math.max(160, vh - top - 8) + 'px';
+      menu.style.overflowY = 'auto';
+      menu.classList.add('tt-open');
+      menu.style.left = Math.max(8, Math.min(btnRect.left, vw - menu.offsetWidth - 8)) + 'px';
     }
 
     function _ttTableAt($head) {
