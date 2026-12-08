@@ -11464,6 +11464,40 @@
       margin: 0 3px;
     }
 
+    /* Resting state: a small pill in the corner so typing keeps the screen.
+       The full bar opens from it and folds away again as soon as you type. */
+    #tt-tbar.tt-tbar-mini {
+      left: auto;
+      right: 8px;
+      margin-bottom: 8px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+    }
+
+    #tt-tbar.tt-tbar-mini #tt-tbar-row {
+      width: auto;
+      padding: 4px;
+    }
+
+    #tt-tbar.tt-tbar-mini #tt-tbar-row > span,
+    #tt-tbar.tt-tbar-mini #tt-tbar-row [data-tab],
+    #tt-tbar.tt-tbar-mini .tt-tbar-less,
+    #tt-tbar:not(.tt-tbar-mini) .tt-tbar-more {
+      display: none;
+    }
+
+    #tt-tbar.tt-tbar-mini #tt-tbar-row button {
+      flex: 0 0 44px;
+      height: 38px;
+      border-radius: 19px;
+      font-size: 0;
+    }
+
+    #tt-tbar-row button.tt-tbar-less {
+      flex: 0 0 30px;
+    }
+
     /* whole-block selection (table + the lines around it) */
     #tt-block-hl {
       position: absolute;
@@ -24491,7 +24525,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.59';
+    const VERSION = '6.9.60';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -57371,6 +57405,17 @@ QUESTION: ${query}`;
     // "+ Row" in one tap, everything else in a short sheet per group. Mouse
     // desktops keep the toolbar and ⋮ menu.
     let _ttTbarTab = null;   // 'row' | 'col' | 'cell' | 'table' | null
+    let _ttTbarOpen = false; // false = the small corner pill (+ Row and "table options")
+
+    function _ttTbarExpand(open) {
+      _ttTbarOpen = open;
+      if (!open) _ttTbarTab = null;
+      const bar = document.getElementById('tt-tbar');
+      if (bar) bar.classList.toggle('tt-tbar-mini', !open);
+      _ttRenderTbarSheet();
+      _ttSetEditorBottomInset(_ttIsSelBarVisible());
+      requestAnimationFrame(_ttKeepCellAboveTbar);
+    }
 
     // ☰ → Display → Table bar (per device; on unless switched off)
     function _ttTableBarOn() {
@@ -57494,11 +57539,13 @@ QUESTION: ${query}`;
         if (!was) return;
         bar.style.display = 'none';
         _ttTbarTab = null;
+        _ttTbarOpen = false;
         _ttRenderTbarSheet();
         _ttSetEditorBottomInset(_ttIsSelBarVisible());
         return;
       }
       bar.style.display = 'flex';
+      bar.classList.toggle('tt-tbar-mini', !_ttTbarOpen);
       bar.style.bottom = (_ttKbH || 0) + 'px';
       if (_ttTbarTab) _ttRenderTbarSheet();
       _ttSetEditorBottomInset(false);
@@ -57662,6 +57709,7 @@ QUESTION: ${query}`;
 
     function _ttHideTableBar() {
       _ttTbarTab = null;
+      _ttTbarOpen = false;
       const bar = document.getElementById('tt-tbar');
       if (bar) bar.style.display = 'none';
       _ttRenderTbarSheet();
@@ -58059,7 +58107,7 @@ QUESTION: ${query}`;
         const m = document.getElementById(id);
         if (m && m.classList.contains('tt-open')) m.classList.remove('tt-open');
       });
-      if (_ttTbarTab) { _ttTbarTab = null; _ttRenderTbarSheet(); _ttSetEditorBottomInset(false); }
+      if (_ttTbarOpen) _ttTbarExpand(false);   // typing folds the table bar back to the pill
     }
     document.addEventListener('keydown', (ev) => {
       if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph'].indexOf(ev.key) !== -1) return;
@@ -61786,15 +61834,17 @@ The state block is invisible to the user.`;
       <!-- TipTap editor area -->
       <div id="note-fs-editor"></div>
       <!-- Table bar (touch / narrow screens) -->
-      <div id="tt-tbar" onmousedown="event.preventDefault()">
+      <div id="tt-tbar" class="tt-tbar-mini" onmousedown="event.preventDefault()">
         <div id="tt-tbar-sheet"></div>
         <div id="tt-tbar-row">
           <button type="button" class="tt-tbar-plus" title="Add row below" aria-label="Add row below" onclick="_ttTbarDo('add-row')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="16" height="9" rx="1.5"/><line x1="10" y1="13" x2="10" y2="18"/><line x1="7" y1="15.5" x2="13" y2="15.5"/></svg>Add row</button>
+          <button type="button" class="tt-tbar-more" title="Table options" aria-label="Table options" onclick="_ttTbarExpand(true)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><line x1="2" y1="8" x2="18" y2="8"/><line x1="2" y1="12.5" x2="18" y2="12.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg></button>
           <span></span>
           <button type="button" data-tab="row" onclick="_ttTbarTabToggle('row')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><rect x="2" y="8" width="16" height="4" fill="currentColor"/></svg>Row</button>
           <button type="button" data-tab="col" onclick="_ttTbarTabToggle('col')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><rect x="7.5" y="3" width="5" height="14" fill="currentColor"/></svg>Column</button>
           <button type="button" data-tab="cell" onclick="_ttTbarTabToggle('cell')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><line x1="2" y1="10" x2="18" y2="10"/><line x1="10" y1="3" x2="10" y2="17"/><rect x="2" y="3" width="8" height="7" fill="currentColor"/></svg>Cell</button>
           <button type="button" data-tab="table" onclick="_ttTbarTabToggle('table')"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="16" height="14" rx="1.5"/><line x1="2" y1="8" x2="18" y2="8"/><line x1="2" y1="12.5" x2="18" y2="12.5"/><line x1="8" y1="3" x2="8" y2="17"/></svg>Table</button>
+          <button type="button" class="tt-tbar-less" title="Hide table options" aria-label="Hide table options" onclick="_ttTbarExpand(false)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 8 10 13 15 8"/></svg></button>
         </div>
       </div>
       <!-- Block selection bar: table plus the lines around it -->
