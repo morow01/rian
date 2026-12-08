@@ -49,7 +49,7 @@ A Progressive Web App for field technicians — timesheets, notes (TipTap rich t
 ## Version
 `const VERSION = 'x.y.z'` in `app.html` (~line 18699). Bump on every change. Only location that needs updating (index.html version references are static).
 **Patch (z) must not exceed 99.** When a bump would take it to 100, bump the minor version instead and reset patch to 0 (e.g. `6.7.99` → `6.8.0`, never `6.7.100`). 6.7.100–6.7.102 already broke this rule and were left as-is rather than rewriting pushed history — the rule applies from 6.8.0 onward.
-Current version: **6.9.44**
+Current version: **6.9.45**
 
 **12 themes active**: `claude` (default light), `dark` (slate-based), `champagne`, `champagne-dark`, `ios`, `apple` (macOS), `gray` (Grayscale), `gameboy` (Game Boy), `win31` (Win 3.1), `lcd` (LCD), `spectrum` (ZX Spectrum), `retro` (Retro). Theme picker lives in ☰ menu → Display. Switcher at `setTheme(key)`, registry at `THEME_META`.
 
@@ -583,6 +583,9 @@ The open-state CSS used descendant selectors (`.tt-coll.open .tt-coll-body` etc.
 
 ### TipTap is self-hosted (v6.9.31) — esm.sh outage turned the editor into a white page
 On 2026-10-30 esm.sh returned HTTP 500 / 408 (30 s+) for some dependencies (e.g. `prosemirror-schema-list@^1.4.1`), so `_loadTipTapModules()` failed all 4 attempts and every note editor stayed a white page. Worse, each app release changes the service-worker cache name, so every update discarded the cached ~160 esm.sh files and re-downloaded them. TipTap + ProseMirror (pinned `@tiptap/*@2.4.0`, `prosemirror-state@1.4.3`, `prosemirror-history@1.4.1`, one dedup'd ProseMirror) are now bundled with esbuild into **`vendor/tiptap-2.4.0-bundle.js`** (418 KB, ~130 KB gzipped; precached in `sw.js` ASSETS). `_ttLoadModuleSet(cdnUrls, bundleUrl)` imports it (2 attempts) and only then falls back to the old esm.sh list via `_ttFetchModulesWithRetry`. **The bundle's export order must match the destructuring order in `_loadTipTapModules()` (`modules[0..19]`).** To rebuild/upgrade: in a scratch dir `npm i esbuild @tiptap/core@X @tiptap/pm@X @tiptap/starter-kit@X …` (same 20 packages as the URL list), write an entry file that `import * as mN from …` in that order and `export const modules=[m0…m19]`, then `esbuild entry.js --bundle --format=esm --minify --target=es2022 --outfile=vendor/tiptap-X-bundle.js`; change `_TT_BUNDLE_URL` and the sw.js ASSETS entry to the new filename (new filename = new cache key).
+
+### Field-label icons — option A (v6.9.45, branch `field-icons`, under review)
+Every form-field label carries `data-fi="<key>"` and gets a flat line icon in front of it (CSS `[data-fi]::before`, drawn as a mask in `currentColor`, so it follows each theme and the orange OT label). Keys: description, notes, location, codes, hours, date, ticket, fault, reminder, priority, folder, list, serial, name, colour, icon, marker. **Any new form label should add `data-fi`.** Stat tiles, section headings and Finder read-only values deliberately have none. Mockup: `mockups/Task Field Icon Options.html`. Not merged to main until Rob approves.
 
 ### Firestore IndexedDB Cache Corruption
 `?cleanup=1` URL parameter nukes Firestore's local IndexedDB caches (built into app since v5.1.79). Use when sync behaves inconsistently — `get({source:'server'})` can return cached data from corrupted IndexedDB even when claiming server source. Ad blockers (uBlock Origin Lite) can also interfere with Firestore network requests.
