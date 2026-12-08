@@ -24293,7 +24293,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.48';
+    const VERSION = '6.9.50';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -27983,7 +27983,7 @@
       _refreshDayPills(di);
 
       const isPending = act.remedyPending;
-      const remedyPillHtml = `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Remedy</span>`;
+      const remedyPillHtml = `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Helix</span>`;
 
       // Update all matching contexts (expanded card + modal + desktop panel) without re-rendering
       [
@@ -28016,7 +28016,7 @@
 
         // Remedy action button
         const remedyBtn = [...root.querySelectorAll('.task-modal-text-btn')]
-          .find(b => b.textContent.trim().startsWith('Remedy'));
+          .find(b => b.textContent.trim().startsWith('Helix'));
         if (remedyBtn) {
           remedyBtn.classList.toggle('active', isPending);
           const svg = remedyBtn.querySelector('svg');
@@ -30537,7 +30537,7 @@
       const isUrgent = dow === 3 || dow === 4; // Wed or Thu
       const dueLabel = isUrgent ? '⚠ Due today!' : 'Due by Thursday';
       const ticketSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg>';
-      return `<div class="remedy-banner">${ticketSvg} ${pendingTasks.length} Remedy ticket${pendingTasks.length > 1 ? 's' : ''} to create<span class="remedy-banner-due${isUrgent ? ' urgent' : ''}">${dueLabel}</span></div>`;
+      return `<div class="remedy-banner">${ticketSvg} ${pendingTasks.length} Helix ticket${pendingTasks.length > 1 ? 's' : ''} to create<span class="remedy-banner-due${isUrgent ? ' urgent' : ''}">${dueLabel}</span></div>`;
     }
 
     function renderAnomalyBanner(weekData) {
@@ -30552,7 +30552,7 @@
             if (act.remedyPending && !act._draft) {
               const today = new Date(); const dow = today.getDay();
               const tagSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg>';
-              remedyItems.push({ icon: tagSvg, msg: `<strong>${esc(day.dayName)}</strong>: <span>"${esc(act.description || 'Unnamed')}"</span> needs a Remedy ticket`, dayIdx: di, actId: act.id, isRemedy: true, actionLabel: 'Add' });
+              remedyItems.push({ icon: tagSvg, msg: `<strong>${esc(day.dayName)}</strong>: <span>"${esc(act.description || 'Unnamed')}"</span> needs a Helix ticket`, dayIdx: di, actId: act.id, isRemedy: true, actionLabel: 'Add' });
             }
           });
         });
@@ -30565,13 +30565,13 @@
       const remedyCount = remedyItems.length;
       let titleText;
       if (issues.length > 0 && remedyCount > 0) {
-        titleText = `${issues.length} issue${issues.length > 1 ? 's' : ''} found · ${remedyCount} Remedy pending`;
+        titleText = `${issues.length} issue${issues.length > 1 ? 's' : ''} found · ${remedyCount} Helix pending`;
       } else if (issues.length > 0) {
         titleText = errorCount > 0
           ? `${issues.length} issue${issues.length > 1 ? 's' : ''} found — ${errorCount} error${errorCount > 1 ? 's' : ''}`
           : `${issues.length} warning${issues.length > 1 ? 's' : ''} — review before submitting`;
       } else {
-        titleText = `${remedyCount} Remedy ticket${remedyCount > 1 ? 's' : ''} to create`;
+        titleText = `${remedyCount} Helix ticket${remedyCount > 1 ? 's' : ''} to create`;
       }
 
       const itemsHtml = allItems.map(item => `
@@ -31610,7 +31610,7 @@
             '<div class="act-pill-row">' +
             (ord > 0 ? '<span class="pill-hrs">' + ord + 'h</span>' : '') +
             (ot > 0 ? '<span class="pill-ot">+' + ot + ' OT</span>' : '') +
-            (act.remedyPending && !isDraft ? '<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Remedy</span>' : '') +
+            (act.remedyPending && !isDraft ? '<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Helix</span>' : '') +
             (act._draft ? '<span class="pill-draft">Draft</span>' : '') +
             '</div>' +
             '</div>' +
@@ -31782,7 +31782,7 @@
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg> Notes</button>' +
           '<button class="task-modal-text-btn' + (act.remedyPending ? ' active' : '') + '" onclick="toggleRemedyFlag(' + di + ',\'' + escId + '\')">' +
           '<svg viewBox="0 0 24 24" fill="' + (act.remedyPending ? '#7c3aed' : 'none') + '" stroke="' + (act.remedyPending ? '#7c3aed' : 'currentColor') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> ' +
-          (act.remedyPending ? 'Remedy ✓' : 'Remedy') + '</button>' +
+          (act.remedyPending ? 'Helix ✓' : 'Helix') + '</button>' +
           '<div style="width:1px;background:var(--border);align-self:stretch;margin:0 2px;flex-shrink:0"></div>' +
           '<button class="act-action-btn act-action-delete" style="flex:none;padding:0 14px" onclick="showConfirm(\'Delete task?\',\'' + escDesc + '\',function(){removeActivity(\'' + escId + '\',' + di + ')})">' +
           '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>' +
@@ -32378,7 +32378,7 @@
         ${actCount > 0 ? `<span class="pill-hrs" style="background:var(--pill-slate-bg);color:var(--pill-slate-color)">${actCount} task${actCount !== 1 ? 's' : ''}</span>` : (availabilityBadges || isWeekend ? '' : `<span style="font-size:11px;color:var(--text-muted);font-weight:600">No entries</span>`)}
         ${ord > 0 ? `<span class="pill-hrs">${Math.round(ord) === ord ? ord : ord.toFixed(1)}h</span>` : ''}
         ${ot > 0 ? `<span class="pill-ot">+${Math.round(ot) === ot ? ot : ot.toFixed(1)} OT</span>` : ''}
-        ${remedyCount > 0 ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> ${remedyCount} Remedy</span>` : ''}
+        ${remedyCount > 0 ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> ${remedyCount} Helix</span>` : ''}
         ${availabilityBadges}
         ${hasAnyIssue ? `<span class="dot-flash animate-pulse" title="Task has missing fields"></span>` : ''}
       </div>
@@ -32708,9 +32708,9 @@
              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
              Notes
            </button>
-           <button onclick="toggleRemedyFlag(${di},'${escId}')" class="task-modal-text-btn${act.remedyPending ? ' active' : ''}" title="${act.remedyPending ? 'Remedy logged' : 'Log Remedy ticket'}">
+           <button onclick="toggleRemedyFlag(${di},'${escId}')" class="task-modal-text-btn${act.remedyPending ? ' active' : ''}" title="${act.remedyPending ? 'Helix logged' : 'Log Helix ticket'}">
              <svg viewBox="0 0 24 24" fill="${act.remedyPending ? '#7c3aed' : 'none'}" stroke="${act.remedyPending ? '#7c3aed' : 'currentColor'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg>
-             Remedy
+             Helix
            </button>
            <div style="width:1px;background:var(--border);align-self:stretch;margin:0 2px;flex-shrink:0"></div>
            <button onclick="showConfirm('Delete task?','${escJsAttr(act.description || 'Unnamed')}',()=>{removeActivity('${escId}',${di});closeTaskModal()})" class="act-action-btn act-action-delete" style="flex:none;padding:0 14px" title="Delete">
@@ -32735,7 +32735,7 @@
             <div class="act-pill-row" style="flex-shrink:0">
               ${ordinary > 0 ? `<span class="pill-hrs">${ordinary}h</span>` : ''}
               ${overtime > 0 ? `<span class="pill-ot">+${overtime} OT</span>` : ''}
-              ${act.remedyPending ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Remedy</span>` : ''}
+              ${act.remedyPending ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Helix</span>` : ''}
             </div>
           </div>
         </div>
@@ -33067,7 +33067,7 @@
               <div class="act-pill-row">
                 ${ordinary > 0 ? `<span data-row-hrs="${act.id}" class="pill-hrs">${ordinary}h</span>` : `<span data-row-hrs="${act.id}" class="pill-hrs" style="display:none"></span>`}
                 ${overtime > 0 ? `<span data-row-ot="${act.id}" class="pill-ot">+${overtime} OT</span>` : `<span data-row-ot="${act.id}" class="pill-ot" style="display:none"></span>`}
-                ${act.remedyPending && !isDraft ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Remedy</span>` : ''}
+                ${act.remedyPending && !isDraft ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> Helix</span>` : ''}
                 ${act._draft ? `<span class="pill-draft">Draft</span>` : ''}
               </div>
             </div>
@@ -33167,9 +33167,9 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
                   Notes
                 </button>
-                <button onclick="event.stopPropagation();toggleRemedyFlag(${di},'${act.id}')" class="task-modal-text-btn${act.remedyPending ? ' active' : ''}" title="${act.remedyPending ? 'Remedy logged' : 'Log Remedy ticket'}">
+                <button onclick="event.stopPropagation();toggleRemedyFlag(${di},'${act.id}')" class="task-modal-text-btn${act.remedyPending ? ' active' : ''}" title="${act.remedyPending ? 'Helix logged' : 'Log Helix ticket'}">
                   <svg viewBox="0 0 24 24" fill="${act.remedyPending ? '#7c3aed' : 'none'}" stroke="${act.remedyPending ? '#7c3aed' : 'currentColor'}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg>
-                  Remedy
+                  Helix
                 </button>
                 <div style="width:1px;background:var(--border);align-self:stretch;margin:0 2px;flex-shrink:0"></div>
                 <button onclick="event.stopPropagation();showConfirm('Delete task?','${escJsAttr(act.description || 'Unnamed')}',()=>removeActivity('${escJsAttr(act.id)}',${di}))" class="act-action-btn act-action-delete" style="flex:none;padding:0 14px" title="Delete">
@@ -33213,7 +33213,7 @@
         (actCount > 0 ? `<span class="pill-hrs" style="background:var(--pill-slate-bg);color:var(--pill-slate-color)">${actCount} task${actCount !== 1 ? 's' : ''}</span>` : (isWeekend ? '' : `<span style="font-size:11px;color:var(--text-muted);font-weight:600">No entries</span>`)) +
         (ord > 0 ? `<span class="pill-hrs">${fmtNum(ord)}h</span>` : '') +
         (ot > 0 ? `<span class="pill-ot">+${fmtNum(ot)} OT</span>` : '') +
-        (remedyCount > 0 ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> ${remedyCount} Remedy</span>` : '') +
+        (remedyCount > 0 ? `<span class="pill-remedy"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></svg> ${remedyCount} Helix</span>` : '') +
         (hasAnyIssue ? `<span class="dot-flash animate-pulse" title="Task has missing fields"></span>` : '');
       elements.forEach(el => {
         el.innerHTML = html;
@@ -55017,6 +55017,9 @@ QUESTION: ${query}`;
                 tr.setNodeMarkup(getPos(), undefined, { ...node.attrs, checked: newChecked });
                 return true;
               }).run();
+              // preventDefault on a click that landed on the box itself makes the browser put the
+              // old tick back AFTER this handler, so re-apply the model once the event is done.
+              setTimeout(() => { checkbox.checked = node.attrs.checked; }, 0);
             });
             label.appendChild(checkbox);
 
