@@ -10868,29 +10868,28 @@
       cursor: col-resize;
     }
 
-    /* ProseMirror gap cursor — horizontal indicator between block elements (tables, images, etc.) */
-    .ProseMirror-gapcursor {
+    /* ProseMirror gap cursor: the spot beside a table / rule / image where there is no
+       text line yet. Drawn as an ordinary upright caret on its own line, so it looks the
+       same before and after you start typing. The `.ProseMirror` prefix is needed to beat
+       TipTap's injected default (a short horizontal dash). */
+    .ProseMirror .ProseMirror-gapcursor {
       display: none;
       pointer-events: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 0;
-      z-index: 10;
+      position: relative;
+      height: 1.6em;
+      margin: 0;
     }
 
-    .ProseMirror-gapcursor::after {
+    .ProseMirror .ProseMirror-gapcursor::after {
       content: "";
       display: block;
       position: absolute;
-      top: -1px;
+      top: 0.2em;
       left: 0;
-      width: 100%;
-      max-width: 100%;
-      height: 2px;
-      background: var(--accent);
-      border-radius: 1px;
-      box-shadow: 0 0 4px rgba(var(--accent-rgb), 0.5);
+      width: 1px;
+      height: 1.2em;
+      border: 0;
+      background: var(--text-primary);
       animation: ProseMirror-cursor-blink 1.1s steps(2, start) infinite;
     }
 
@@ -10900,7 +10899,7 @@
       }
     }
 
-    .ProseMirror-focused .ProseMirror-gapcursor {
+    .ProseMirror.ProseMirror-focused .ProseMirror-gapcursor {
       display: block;
     }
 
@@ -24486,7 +24485,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.55';
+    const VERSION = '6.9.56';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
