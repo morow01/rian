@@ -24525,7 +24525,7 @@
   <script>
     // ============================================================
     // CONFIG
-    const VERSION = '6.9.60';
+    const VERSION = '6.9.61';
 
     // Detect Capacitor native shell — true when running as Android app, false in browser/PWA
     const IS_NATIVE = typeof window.Capacitor !== 'undefined' ||
@@ -25603,6 +25603,11 @@
 
     let codeModalCtx = { dayIndex: null, activityId: null, selected: [] };
     let saveTimer = null;
+    let _authEpoch = 0;
+    let _weekRequest = 0;
+    let _notesRequest = 0;
+    let _weekVerified = false;
+    let _notesVerified = false;
     let _loadWeekInProgress = false;
     // Draft tasks (survive reload + sync across devices) — see "Draft tasks" near _draftTaskDetailHtml
     let _taskDrafts = {};              // actId -> { act, weekStart, date, updatedAt }
@@ -26729,6 +26734,11 @@
     }
 
     function resetAppState() {
+      ++_weekRequest;
+      ++_notesRequest;
+      _loadWeekInProgress = false;
+      _weekVerified = _notesVerified = false;
+      state.syncStatus = state.notesSyncStatus = 'idle';
       state.currentUser = null;
       state.weekData = null;
       if (_taskDraftsUnsub) { try { _taskDraftsUnsub(); } catch (e) { } _taskDraftsUnsub = null; }
@@ -28856,6 +28866,9 @@
       // Race condition guard: prevent overlapping async operations from corrupting state
       if (_loadWeekInProgress) return;
       _loadWeekInProgress = true;
+      const request = ++_weekRequest;
+      const current = () => request === _weekRequest && !!state.currentUser;
+      _weekVerified = false;
 
       try {
         // Flush any pending save for the current week before switching
@@ -28871,10 +28884,12 @@
           }
           const flushTs = flushData._updatedAt || Date.now();
           await dbPut('weeks', { weekStart: state.weekStart, userId: state.currentUser?.uid || null, data: flushData, updatedAt: flushTs });
-          if (state.currentUser) await fsSetWeek(state.weekStart, flushData).catch(e => console.warn('[FieldLog]', e));
+          if (!current()) return;
+          await fsSetWeek(state.weekStart, flushData).catch(e => console.warn('[FieldLog]', e));
         }
 
         // Capture unsaved draft tasks of the week we're leaving (still state.weekStart)
+        if (!current()) return;
         _draftsScan(true);
 
         // Unsubscribe from previous week listener
@@ -28887,6 +28902,7 @@
         // Only use cached data if it belongs to the current user — prevents
         // another account's cached data from overwriting this user's Firestore data
         const local = await dbGet('weeks', weekStart);
+        if (!current()) return;
         const uid = state.currentUser?.uid || null;
         const localIsOwn = local && local.userId === uid;
         state.weekData = localIsOwn ? deepCopy(local.data) : createEmptyWeek(weekStart);
@@ -28941,7 +28957,7 @@
         } else {
           window._firstSnapReceived[weekStart] = false;
           setTimeout(() => {
-            if (window._firstSnapReceived[weekStart] === false) {
+            if (current() && window._firstSnapReceived[weekStart] === false) {
               console.warn('[FieldLog] First-snapshot gate timeout for week', weekStart, '— releasing');
               window._firstSnapReceived[weekStart] = true;
             }
@@ -28954,6 +28970,7 @@
         const ref = userDoc(`weeks/${weekStart}`);
         let _snapWriteBackCooldown = 0; // cooldown timestamp: prevents snapshot→write→snapshot loops
         weekUnsubscribe = ref.onSnapshot({ includeMetadataChanges: true }, snap => {
+          if (!current()) return;
           _lastFirestoreSnapAt = Date.now(); // heartbeat — track liveness
           // Ignore snapshots that are just echoing our own pending writes
           if (snap.metadata.hasPendingWrites) return;
@@ -28970,6 +28987,8 @@
             return;
           }
 
+          _weekVerified = !snap.metadata.fromCache;
+          if (snap.metadata.fromCache && !snap.exists) { updateHeaderStatus(); return; }
           // First-snapshot gate (v5.1.90 / v5.1.91): capture whether this is
           // the very first snapshot for a freshly-scaffolded week BEFORE
           // releasing the gate. When wasFirstSnap is true, local is just the
@@ -29196,15 +29215,16 @@
             state.syncStatus = 'synced';
             updateHeaderStatus();
           }
-        }, () => {
+        }, error => {
+          if (!current()) return;
+          console.warn('[FieldLog] Week listener failed', error.code);
+          _weekVerified = false;
           state.syncStatus = 'error';
           updateHeaderStatus();
         });
-
-        state.syncStatus = 'synced';
         updateHeaderStatus();
       } finally {
-        _loadWeekInProgress = false;
+        if (request === _weekRequest) _loadWeekInProgress = false;
       }
     }
 
@@ -29818,6 +29838,7 @@
       });
     }
     function _renderNow() {
+      if (!state.currentUser) return; // A queued frame must not replace the login screen.
       const app = document.getElementById('app');
       if (!app) return;
       _draftsSyncSoon();
@@ -30452,20 +30473,17 @@
     window.addEventListener('orientationchange', () => setTimeout(_fitDeskPanels, 250));
 
     function renderHeader() {
-      const syncIcons = {
-        idle: '',
-        pending: '<span class="text-amber-300 text-xs">●</span>',
-        syncing: '<span class="spin inline-block text-blue-300 text-xs">↻</span>',
-        synced: '<span class="text-green-300 text-xs">✓</span>',
-        error: '<span class="text-red-300 text-xs">✗</span>',
-      };
-      const syncTitles = { idle: '', pending: 'Unsaved changes', syncing: 'Syncing…', synced: 'Synced', error: 'Sync failed – tap to retry' };
       // Offline overrides the synced/not-synced label — Firestore serves cached
       // snapshots offline, so syncStatus can read 'synced' with no connection.
       const _hdrOffline = !navigator.onLine;
-      const syncStatusLabel = _hdrOffline ? 'Offline' : (state.syncStatus === 'synced' ? 'Synced' : 'Not synced');
-      const syncStatusColor = _hdrOffline ? '#fbbf24' : (state.syncStatus === 'synced' ? '#63f097' : '#f87171');
-      const syncStatusTitle = _hdrOffline ? 'Offline — changes saved on this device' : syncTitles[state.syncStatus];
+      const notesView = state.view === 'notes';
+      const status = notesView ? state.notesSyncStatus : state.syncStatus;
+      const verified = notesView ? _notesVerified : _weekVerified;
+      const synced = verified && status === 'synced';
+      const syncStatusLabel = state.currentUser?.isLocalOnly ? 'Local mode' : _hdrOffline ? 'Offline'
+        : synced ? 'Synced' : status === 'error' ? 'Sync failed' : !verified ? 'Awaiting server' : 'Not synced';
+      const syncStatusColor = _hdrOffline || state.currentUser?.isLocalOnly ? '#fbbf24' : synced ? '#63f097' : '#f87171';
+      const syncStatusTitle = syncStatusLabel;
 
       return `
   <header class="shadow-lg" style="background:var(--bg-header);color:var(--text-header)">
@@ -35696,13 +35714,16 @@
     }
 
     async function loadNotes() {
+      const request = ++_notesRequest;
+      _notesVerified = false;
       state.notesSyncStatus = 'idle';
 
       // Unsubscribe from previous listener
       if (notesUnsubscribe) { notesUnsubscribe(); notesUnsubscribe = null; }
 
       const stored = await dbGet('notes', 'notes_all');
-      if (state.notes.length === 0 && stored && stored.data.length > 0) {
+      if (request !== _notesRequest || !state.currentUser) return;
+      if (state.notes.length === 0 && stored?.userId === state.currentUser.uid && stored.data?.length > 0) {
         state.notes = stored.data;
         _raiseNoteHWMs(state.notes); // initialise HWMs from cached data
       }
@@ -35719,6 +35740,9 @@
       // Subscribe to Firestore real-time updates for notes
       const ref = userDoc('data/notes');
       notesUnsubscribe = ref.onSnapshot({ includeMetadataChanges: true }, snap => {
+        if (request !== _notesRequest) return;
+        _notesVerified = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
+        if (snap.metadata.fromCache && !snap.exists) { updateHeaderStatus(); return; }
         if (snap.metadata.hasPendingWrites) return;
         if (snap.exists && !snap.metadata.fromCache) _notesRemoteSeenAt = Date.now();
 
@@ -35913,12 +35937,14 @@
         updateHeaderStatus();
         // Run one-time Storage migration after first successful sync (non-blocking)
         setTimeout(_maybeRunStorageMigration, 3000);
-      }, () => {
+      }, error => {
+        if (request !== _notesRequest) return;
+        console.warn('[FieldLog] Notes listener failed', error.code);
+        _notesVerified = false;
         state.notesSyncStatus = 'error';
         updateHeaderStatus();
       });
 
-      state.notesSyncStatus = 'synced';
       updateHeaderStatus();
     }
 
@@ -44394,15 +44420,6 @@
             </div>
             ` : ''}
 
-            <div id="brave-login-note" style="display:none;background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.4);border-radius:10px;padding:11px 14px;margin-bottom:18px;text-align:left;">
-              <div style="font-size:12px;font-weight:700;color:#ea8c1e;margin-bottom:5px;">⚠ Brave is blocking sign-in</div>
-              <div style="font-size:12px;color:var(--text-secondary);line-height:1.7;">Turning off Shields isn't enough. Fix:<br>
-              1. In Brave go to <strong>brave://settings/cookies</strong><br>
-              2. Click <strong>Add</strong> under <em>"Sites that can always use cookies"</em><br>
-              3. Enter <code style="background:rgba(var(--shadow-rgb), 0.08);padding:1px 4px;border-radius:3px;">[*.]firebaseapp.com</code><br>
-              4. Tick <strong>Including third-party cookies</strong><br>
-              5. Reload and sign in again.</div>
-            </div>
             <button onclick="signInWithGoogle()" style="background:#1e3a8a;color:#fff;border:none;border-radius:10px;padding:13px 20px;font-size:0.95rem;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;${firebaseMockActive ? 'opacity:0.4;cursor:not-allowed;' : ''}">
               <svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
               Sign in with Google
@@ -44416,19 +44433,11 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
               Use Offline (Local Mode)
             </button>
-            <div id="login-error-msg" style="display:none;margin-top:14px;padding:10px 12px;background:rgba(var(--priority-high-rgb), 0.1);border:1px solid rgba(var(--priority-high-rgb), 0.3);border-radius:8px;font-size:11px;color:var(--priority-high);text-align:left;word-break:break-all;"></div>
+            <div id="login-error-msg" role="alert" style="display:none;margin-top:14px;padding:10px 12px;background:rgba(var(--priority-high-rgb), 0.1);border:1px solid rgba(var(--priority-high-rgb), 0.3);border-radius:8px;font-size:11px;color:var(--priority-high);text-align:left;word-break:break-all;"></div>
             <p style="margin-top:18px;font-size:11px;color:var(--text-muted);line-height:1.5;">By signing in you agree to our <a href="privacy.html" target="_blank" style="color:var(--accent);text-decoration:none;">Privacy Policy</a>. We store your work data in Firebase to sync across your devices. No ads, no data sharing.</p>
           </div>
         </div>`;
-      // Show Brave-specific warning if running in Brave
-      if (navigator.brave) {
-        navigator.brave.isBrave().then(brave => {
-          if (brave) {
-            const el = document.getElementById('brave-login-note');
-            if (el) el.style.display = 'block';
-          }
-        }).catch(() => { });
-      }
+
     }
 
     // ══════════════════════════════════════════════════════════════════════════
@@ -46842,9 +46851,20 @@
     }
 
     let _signingIn = false;
+    let _userSigningOut = false;
+    let _lastLoginError = '';
+    function _loginMessage(message) {
+      _lastLoginError = message;
+      const el = document.getElementById('login-error-msg');
+      if (el) {
+        el.textContent = message;
+        el.style.display = message ? 'block' : 'none';
+      }
+    }
     async function signInWithGoogle() {
       if (_signingIn) return;
       _signingIn = true;
+      _loginMessage('');
       try {
         // Native Android — use Capacitor Firebase Auth plugin (avoids WebView OAuth block)
         if (IS_NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication) {
@@ -46861,10 +46881,14 @@
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-          await auth_fb.signInWithPopup(provider);
+          const result = await auth_fb.signInWithPopup(provider);
+          if (!result?.user || auth_fb.currentUser?.uid !== result.user.uid) {
+            _loginMessage('Google returned, but Firebase did not keep the session. Please retry in the same browser.');
+          }
         } catch (e) {
           console.warn('[FieldLog] Sign-in error:', e.code, e.message);
           if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') {
+            if (!auth_fb.currentUser) _loginMessage('The Google window closed before Firebase confirmed sign-in (' + e.code + '). Please retry and keep this tab open.');
             return;
           }
           if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
@@ -46872,19 +46896,18 @@
               sessionStorage.setItem('rian_redirect_signin', '1');
               await auth_fb.signInWithRedirect(provider);
               return;
-            } catch (e2) { /* fall through to error display */ }
+            } catch (e2) {
+              sessionStorage.removeItem('rian_redirect_signin');
+              throw e2;
+            }
           }
           throw e;
         }
       } catch (e) {
         console.warn('[FieldLog] Sign-in error:', e.code, e.message);
-        const errEl = document.getElementById('login-error-msg');
-        if (errEl) {
-          errEl.textContent = (e.code || 'error') + ': ' + (e.message || 'Unknown error');
-          errEl.style.display = 'block';
-        } else {
-          showToast((e.code || '') + ': ' + (e.message || 'Unknown error'));
-        }
+        const denied = ['auth/permission-denied-on-the-service', 'auth/unauthorized-domain'].includes(e.code);
+        _loginMessage(denied ? 'Firebase rejected sign-in from ' + location.origin + ' (' + e.code + '). Check authorized domains and API key website restrictions.'
+          : (e.code || 'error') + ': ' + (e.message || 'Unknown error'));
       } finally {
         _signingIn = false;
       }
@@ -47611,9 +47634,11 @@
       if (!uid || state.currentUser?.isLocalOnly) return;
       const today = dateToStr(new Date());
       if (localStorage.getItem(_backupThrottleKey(uid)) === today) return;
+      const epoch = _authEpoch;
       // Delay 8 seconds so the main app load completes first
       setTimeout(async () => {
         try {
+          if (epoch !== _authEpoch || auth_fb.currentUser?.uid !== uid || state.currentUser?.uid !== uid) return;
           await _runBackupWrite(uid, today, false);
           localStorage.setItem(_backupThrottleKey(uid), today);
           console.log('[FieldLog Backup] Auto daily backup complete for', today);
@@ -48338,6 +48363,7 @@
     }
 
     async function signOutUser() {
+      _userSigningOut = true;
       sessionStorage.removeItem('_app_bypass_active');
       sessionStorage.removeItem('_app_bypass_hint');
       // Flush any pending saves to Firestore BEFORE clearing state or signing out.
@@ -53821,16 +53847,19 @@ Rules:
       // Show login immediately while waiting (skipped when bypass is active)
       renderLogin();
 
+      let initTimeout;
       try {
         await Promise.race([
           initDB().catch(e => console.warn('IDB init failed:', e)),
-          new Promise(res => setTimeout(() => {
+          new Promise(res => initTimeout = setTimeout(() => {
             console.warn('[FieldLog] IndexedDB init took >1.5s, proceeding with network data...');
             res();
           }, 1500))
         ]);
       } catch (e) {
         console.warn('[FieldLog] App data load error:', e);
+      } finally {
+        clearTimeout(initTimeout);
       }
 
       // Large lookup files are useful, but they should not hold the whole app hostage on refresh.
@@ -53846,81 +53875,23 @@ Rules:
         try {
           const redir = await auth_fb.getRedirectResult();
           if (redir && redir.user) {
-            console.log('[FieldLog] Redirect sign-in succeeded:', redir.user.uid);
+            console.info('[FieldLog Auth] Redirect sign-in succeeded');
+          } else if (!auth_fb.currentUser) {
+            _loginMessage('Google returned without a Firebase session. Please retry with popups allowed for ' + location.host + '.');
           }
         } catch (err) {
           console.error('[FieldLog] getRedirectResult error:', err.code, err.message);
-          const errEl = document.getElementById('login-error-msg');
-          if (errEl) {
-            errEl.textContent = 'Sign-in failed: ' + (err.code || err.message || 'unknown error');
-            errEl.style.display = 'block';
-          } else {
-            showToast('Sign-in error: ' + (err.code || err.message));
-          }
+          _loginMessage('Sign-in failed: ' + (err.code || err.message || 'unknown error'));
         }
       }
 
-      // Optimistic pre-load: show cached data immediately before auth fires.
-      // Firebase Auth can take 1-3s to resolve; this makes the app feel instant.
-      (async function _preload() {
-        const cachedUid = localStorage.getItem('rian_last_uid');
-        if (!cachedUid) return; // first-ever load or signed out — nothing to show
-        try {
-          const friday = getCurrentFriday();
-          const ws = dateToStr(friday);
-          // Preload the two pieces of data that can be rendered without
-          // waiting for Firebase. Templates used to wait behind the full
-          // signed-in startup sequence, so opening their page briefly showed
-          // an empty list even when they were already cached locally.
-          const [local, cachedTemplates] = await Promise.all([
-            dbGet('weeks', ws),
-            dbGet('notes', 'task_templates').catch(() => null)
-          ]);
-          if (cachedTemplates?.data?.templates &&
-            (!cachedTemplates.userId || cachedTemplates.userId === cachedUid)) {
-            state.taskTemplates = cachedTemplates.data.templates;
-          }
-          if (local && local.userId === cachedUid && local.data) {
-            state.currentUser = { uid: cachedUid }; // temp stub so loadWeek proceeds
-            state.weekData = deepCopy(local.data);
-            enforceCorrectDates(ws, state.weekData);
-            state.weekStart = ws;
-            autoExpandToday();
-            render();
-          } else if (state.view === 'templates' && state.taskTemplates.length) {
-            // The saved view can be Templates even if the current week has no
-            // cache yet. Still show the locally cached templates immediately.
-            render();
-          }
-        } catch (e) { /* ignore — auth will re-render correctly */ }
-      })();
-
-      // v6.7.98: on a slow/flaky connection, Firebase Auth's initial resolution
-      // can hang well past the 1-3s the comment above assumes, leaving the user
-      // stuck on the raw sign-in screen even though this device was already
-      // signed in (reported: "spotty connection — app won't load, just shows
-      // login screen"). Full offline resolves the cached session instantly
-      // (no network attempted at all); a *slow* connection is worse — it blocks
-      // on a real request that just sits there. If auth still hasn't resolved
-      // after a few seconds and we know this device was previously signed in,
-      // fall back to the cached-uid stub — same shape _preload() above already
-      // uses — so the app renders. Every view has its own "Loading…" placeholder
-      // for data that isn't cached yet (e.g. renderWeekView()'s `!state.weekData`
-      // guard), so this is safe even with nothing else preloaded. The real
-      // onAuthStateChanged callback still unconditionally overwrites
-      // state.currentUser whenever it does fire, so this never fights the real
-      // session — it only fills the gap while waiting for it.
-      setTimeout(() => {
-        if (state.currentUser) return; // real auth (or _preload above) already resolved
-        const cachedUid = localStorage.getItem('rian_last_uid');
-        if (!cachedUid) return;
-        console.warn('[FieldLog] Auth slow to resolve — using cached session (v6.7.98 fallback)');
-        state.currentUser = { uid: cachedUid };
-        render();
-      }, 3000);
-
+      // Only Firebase or explicit local mode establishes identity. A cached UID
+      // cannot distinguish a slow login from a session that has ended.
       // Firebase auth state observer — drives the whole app lifecycle
       auth_fb.onAuthStateChanged(async user => {
+        const epoch = ++_authEpoch;
+        const previous = state.currentUser;
+        const active = () => epoch === _authEpoch && state.currentUser === user;
         if (localStorage.getItem('rian_local_only') === '1' && !user) {
           user = {
             uid: 'local_technician',
@@ -53929,14 +53900,13 @@ Rules:
             email: 'offline@rian.local'
           };
         }
-        console.log('[FieldLog Debug] onAuthStateChanged fired. User:', user ? user.uid : 'null');
+        console.info('[FieldLog Auth]', user ? (user.isLocalOnly ? 'local' : 'signed in') : 'signed out');
 
-        // -- BYPASS: If a bypass is active and we are logged in as a different user, sign out first --
-        if (sessionStorage.getItem('_app_bypass_active') && user && !user.isAnonymous && user.email !== 'rianfieldlog@gmail.com') {
-          console.info('[FieldLog] Auth bypass: logged in as different user ' + user.email + ', signing out...');
-          await Promise.allSettled([dbClear('weeks'), dbClear('notes')]);
-          await auth_fb.signOut();
-          return;
+        // Real sign-in takes precedence over a stale test session.
+        if (user && !user.isAnonymous && sessionStorage.getItem('_app_bypass_active')) {
+          sessionStorage.removeItem('_app_bypass_active');
+          sessionStorage.removeItem('_app_bypass_hint');
+          document.getElementById('_app_bypass_banner')?.remove();
         }
 
         // -- BYPASS: Intercept null user to trigger anonymous sign-in --
@@ -53978,15 +53948,21 @@ Rules:
 
         // Immediately update currentUser so the app can render — before any awaits.
         // This ensures the login screen is replaced right away on sign-in.
+        if (previous && user && previous.uid !== user.uid) resetAppState();
         state.currentUser = user;
 
         if (!user) {
           localStorage.removeItem('rian_last_uid');
           resetAppState();
           renderLogin();
+          if (previous && !previous.isLocalOnly && !_userSigningOut) {
+            _loginMessage('Firebase ended this session after sign-in. Please sign in again. If this repeats, check that this browser keeps site data for ' + location.host + '.');
+          } else if (_lastLoginError) _loginMessage(_lastLoginError);
           return;
         }
 
+        _lastLoginError = '';
+        _userSigningOut = false;
         // Check if we just transitioned from local mode and have data to merge
         if (user && !user.isLocalOnly && localStorage.getItem('rian_local_only') === '1') {
           localStorage.removeItem('rian_local_only');
@@ -54003,6 +53979,7 @@ Rules:
             console.warn('[FieldLog] Error checking for offline data:', e);
           }
 
+          if (!active()) return;
           if (hasOfflineData) {
             promptMergeLocalToCloud(user.uid, 'local_technician');
             return; // STOP initialization, wait for user merge choice
@@ -54028,6 +54005,7 @@ Rules:
               db_fs.doc(`users/${user.uid}`).get(),
               new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000))
             ]);
+            if (!active()) return;
             if (profSnap.exists) {
               const prof = profSnap.data();
               if (prof.email && !user.email) user._app_email = prof.email;
@@ -54055,6 +54033,7 @@ Rules:
           } catch (e) {
             console.warn('[FieldLog] Firestore profile fetch failed/timed out:', e.message);
           }
+          if (!active()) return;
           // Update localStorage with patched values
           const _name = user.displayName || user._app_displayName;
           const _email = user.email || user._app_email;
@@ -54074,13 +54053,14 @@ Rules:
         }
 
         // Show one-time privacy notice to existing users who bypassed login screen
-        setTimeout(maybeShowPrivacyBanner, 1500);
+        setTimeout(() => { if (active()) maybeShowPrivacyBanner(); }, 1500);
 
         // Signed in — load local data first for instant display
         // Only use cached notes if they belong to this user
         if (state.view === 'notes') {
           const storedNotes = await dbGet('notes', 'notes_all');
-          if (storedNotes && storedNotes.data && (!storedNotes.userId || storedNotes.userId === user.uid)) {
+          if (!active()) return;
+          if (storedNotes?.data && storedNotes.userId === user.uid) {
             state.notes = storedNotes.data;
           }
         }
@@ -54088,16 +54068,20 @@ Rules:
         const friday = getCurrentFriday();
         await loadWeek(dateToStr(friday));
 
+        if (!active()) return;
+
         // RECOVERY: if Firestore notes are empty, try local IDB first, then backup doc
         try {
           const remoteRef = userDoc('data/notes');
           if (remoteRef) {
             const remoteSnap = await remoteRef.get();
+            if (!active()) return;
             const remoteNotes = remoteSnap.exists ? remoteSnap.data().notes : null;
-            if (!remoteNotes || remoteNotes.length === 0) {
+            if (!user.isLocalOnly && remoteSnap.metadata?.fromCache === false && !remoteSnap.metadata.hasPendingWrites && (!remoteNotes || remoteNotes.length === 0)) {
               // Try 1: restore from local IDB cache
               const localNotes = await dbGet('notes', 'notes_all');
-              if (localNotes && localNotes.data && localNotes.data.length > 0) {
+              if (!active()) return;
+              if (localNotes?.userId === user.uid && localNotes.data?.length > 0) {
                 console.warn('[FieldLog] RECOVERY: Restoring', localNotes.data.length, 'notes from local cache');
                 state.notes = localNotes.data;
                 await fsSetNotes(state.notes);
@@ -54107,6 +54091,7 @@ Rules:
                 const backupRef = userDoc('data/notes_backup');
                 if (backupRef) {
                   const backupSnap = await backupRef.get();
+                  if (!active()) return;
                   if (backupSnap.exists && backupSnap.data().notes && backupSnap.data().notes.length > 0) {
                     console.warn('[FieldLog] RECOVERY: Restoring', backupSnap.data().notes.length, 'notes from Firestore backup');
                     state.notes = backupSnap.data().notes;
@@ -54118,6 +54103,7 @@ Rules:
             }
           }
         } catch (e) { console.warn('[FieldLog] Recovery check failed:', e); }
+        if (!active()) return;
 
         if (state.view === 'notes') loadNotes();
         else if (state.view === 'journal') loadJournal();
@@ -54143,7 +54129,7 @@ Rules:
         registerPushSubscription();
 
         // Check if app was opened via notification tap (deep link to specific note)
-        setTimeout(() => checkNoteDeepLink(), 500);
+        setTimeout(() => { if (active()) checkNoteDeepLink(); }, 500);
 
         // Seed local history cache for Suggest feature (runs silently in background)
         syncHistoryCache(user.uid).catch(e => console.warn('[FieldLog]', e));
